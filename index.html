@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>진로 한 걸음 상담실</title>
+<meta name="claude:search" content="학원 원장·강사가 AI 가상 학생·학부모와 진로·입시 상담을 연습하는 상담 시뮬레이션 웹앱입니다. 학생 성격을 글로 적으면 학생 카드가 만들어지고, 사전 상담·연습·사후 상담을 거쳐 관계형성 점수, 상담 기법, 망설임, 학원 윤리를 피드백받습니다. 전문가 응답 카드와 심리·청소년 상담 이론 카드를 참고할 수 있고, 성찰 리포트·익명 상담 일지·진로 로드맵을 만듭니다. 상담 역할극, 롤플레이 연수 도구와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f4f7; --surface:#ffffff; --surface2:#eceff5; --line:#d9dde6;
+  --ink:#14161b; --muted:#5a6170; --pri:#2153d1; --pri-ink:#ffffff; --pri-soft:#e3eafb;
+  --acc:#e8532c; --acc-soft:#fde9e3; --good:#1e7a52; --good-soft:#e1f3ea;
+  --stu:#eef1e4; --par:#f5e9f1; --me:#2153d1; --me-ink:#ffffff;
+  --r-low:#e0742e; --r-mid:#d9a21b; --r-high:#3f9a55;
+  --shadow:0 1px 2px rgba(20,22,27,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#111318; --surface:#1a1d24; --surface2:#232733; --line:#323745;
+    --ink:#eceef3; --muted:#a2a9b8; --pri:#7ea0ff; --pri-ink:#0d1020; --pri-soft:#243156;
+    --acc:#ff8a6b; --acc-soft:#3a2420; --good:#6fd39c; --good-soft:#18302a;
+    --stu:#262b20; --par:#2f2230; --me:#3460d6; --me-ink:#ffffff;
+    --r-low:#f39a5c; --r-mid:#f0c74c; --r-high:#78cf86;
+  }
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#111318; --surface:#1a1d24; --surface2:#232733; --line:#323745;
+  --ink:#eceef3; --muted:#a2a9b8; --pri:#7ea0ff; --pri-ink:#0d1020; --pri-soft:#243156;
+  --acc:#ff8a6b; --acc-soft:#3a2420; --good:#6fd39c; --good-soft:#18302a;
+  --stu:#262b20; --par:#2f2230; --me:#3460d6; --me-ink:#ffffff;
+  --r-low:#f39a5c; --r-mid:#f0c74c; --r-high:#78cf86;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.02em}
+h2{font-size:22px}
+h3{font-size:17px}
+p{margin:.4em 0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:10px 16px;min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+button.pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:700}
+button.ghost{background:transparent}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button.link{background:none;border:none;color:var(--pri);padding:4px 0;min-height:0;text-decoration:underline}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+textarea{resize:vertical;min-height:80px}
+label{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.tiny{font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.field{margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:500;color:var(--muted)}
+.chip.pri{background:var(--pri-soft);color:var(--pri)}
+.chip.acc{background:var(--acc-soft);color:var(--acc)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.err{color:var(--acc);font-size:14px;margin:6px 0 0;min-height:0}
+.note{background:var(--pri-soft);border-radius:12px;padding:12px 14px;font-size:14px}
+.warn{background:var(--acc-soft);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px}
+.warn b{color:var(--acc)}
+.okbox{background:var(--good-soft);border-radius:12px;padding:12px 14px;font-size:14px}
+hr{border:none;border-top:1px solid var(--line);margin:16px 0}
+details summary{cursor:pointer;font-weight:700;padding:6px 0}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:880px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{background:none;border:none;font-weight:700;font-size:17px;padding:6px 0;color:var(--ink)}
+.brand span{color:var(--pri)}
+#steps{display:flex;gap:4px;flex:1;min-width:280px}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border:none;background:none;color:var(--muted);min-height:44px;border-radius:10px}
+.step .dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--surface2);border:1px solid var(--line)}
+.step .lb{font-size:12px;font-weight:700;white-space:nowrap}
+.step.on .dot{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.step.on{color:var(--ink)}
+.step.done .dot{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:center;background:var(--pri);color:var(--pri-ink);border-radius:20px;padding:26px;margin-bottom:16px}
+.hero p{opacity:.92}
+.hero .art{background:rgba(255,255,255,.12);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.hero .b{border-radius:12px;padding:8px 11px;font-size:14px;max-width:88%;line-height:1.45}
+.hero .b.s{background:#fff;color:#14161b;align-self:flex-start}
+.hero .b.p{background:#fbe3ee;color:#14161b;align-self:flex-start}
+.hero .b.m{background:#0e2a7a;color:#fff;align-self:flex-end}
+.hero .tag{font-size:11px;background:#e8532c;color:#fff;border-radius:999px;padding:2px 8px;align-self:flex-end}
+.hero button{background:#fff;color:#14161b;border-color:#fff;font-weight:700}
+.hero button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+@media(max-width:640px){.hero{grid-template-columns:1fr;padding:20px}}
+
+/* case list */
+.case{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.case .t{font-weight:700}
+
+/* scenario picker */
+.scn{text-align:left;display:block;width:100%;padding:14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
+.scn.sel{border-color:var(--pri);background:var(--pri-soft)}
+.scn b{display:block;font-size:16px}
+.scn span{font-size:13px;color:var(--muted)}
+
+/* persona */
+.persona{display:flex;gap:12px;align-items:flex-start}
+.ava{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.ava.s{background:var(--stu);color:var(--good)}
+.ava.p{background:var(--par);color:#b0407a}
+.persona ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+
+/* chat */
+.chatlog{display:flex;flex-direction:column;gap:10px;max-height:56vh;overflow-y:auto;padding:4px 2px 8px}
+.bub{max-width:86%;padding:10px 13px;border-radius:14px;font-size:15px;white-space:pre-wrap;line-height:1.55}
+.bub .who{display:block;font-size:12px;font-weight:700;opacity:.75;margin-bottom:2px;white-space:normal}
+.bub.s{align-self:flex-start;background:var(--stu);border-bottom-left-radius:4px}
+.bub.p{align-self:flex-start;background:var(--par);border-bottom-left-radius:4px}
+.bub.m{align-self:flex-end;background:var(--me);color:var(--me-ink);border-bottom-right-radius:4px}
+.bub .nv{font-size:12px;font-style:italic;opacity:.85;white-space:normal}
+.bub .tg{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;white-space:normal}
+.bdg{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:rgba(255,255,255,.2)}
+.bub.m .bdg.g{background:rgba(255,255,255,.95);color:#1e5a3c}
+.bub.m .bdg.w{background:#fff0ea;color:#a23b18}
+.bub.m .bdg.n{background:rgba(255,255,255,.22);color:#fff}
+.bub .why{font-size:12px;opacity:.92;margin-top:4px;white-space:normal}
+.typing{color:var(--muted);font-size:14px;font-style:italic}
+.dock{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-top:10px;z-index:5}
+.inrow{display:flex;gap:8px;margin-top:8px}
+.inrow textarea{flex:1;min-height:52px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.tg-btn{min-height:34px;padding:4px 11px;font-size:13px;border-radius:999px}
+.tg-btn.sel{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:700}
+
+/* rapport */
+.rap{display:flex;align-items:center;gap:8px}
+.rbar{flex:1;position:relative;height:12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.rfill{height:100%;border-radius:999px;transition:width .7s ease}
+.rtick{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.rnum{font-weight:700;font-size:20px;min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.rsub{font-size:13px;color:var(--muted);margin:3px 0 6px;min-height:20px}
+.dl{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--surface2);font-variant-numeric:tabular-nums}
+.dl.up{background:var(--good-soft);color:var(--good)}
+.dl.dn{background:var(--acc-soft);color:var(--acc)}
+
+/* expert cards */
+.xp{border:1.5px dashed var(--pri);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--pri-soft)}
+.xp>button.tog{width:100%;text-align:left;background:none;border:none;font-weight:700;color:var(--pri);padding:4px 0;min-height:36px}
+.xc{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.xc:hover{border-color:var(--pri)}
+.xc .ap{font-size:13px;font-weight:700;color:var(--pri)}
+.xc .tx{display:block;margin:4px 0;font-size:15px}
+.xc .wy{display:block;font-size:13px;color:var(--muted)}
+
+/* results */
+.banner{display:flex;gap:14px;align-items:center;background:var(--surface2);border-radius:14px;padding:14px;margin:10px 0}
+.animal{font-size:40px;line-height:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:10px 0}
+.tile{background:var(--surface2);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.sbar{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.sbar .se{font-size:20px;width:26px;text-align:center}
+.sbar .sn{width:58px}
+.sbar .sb{flex:1;height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.sbar .sb i{display:block;height:100%;background:var(--muted);opacity:.5;border-radius:999px}
+.sbar.top .sb i{background:var(--pri);opacity:1}
+.sbar.top .sn,.sbar.top .sv{font-weight:700}
+.sbar .sv{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.sbar .sp{width:70px;font-size:12px;color:var(--muted)}
+.utt{border-left:3px solid var(--line);padding:6px 0 6px 10px;margin-bottom:8px;font-size:15px}
+.utt.g{border-color:var(--good)}
+.utt.w{border-color:var(--acc)}
+.flow{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.flow:last-child{border-bottom:none}
+.secbar{height:6px;border-radius:999px;background:var(--surface2);margin-top:5px;overflow:hidden}
+.secbar i{display:block;height:100%;background:var(--pri)}
+.secbar i.long{background:var(--r-low)}
+.find{background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+table.dt{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.dt th,.dt td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}
+.dt th:first-child,.dt td:first-child{text-align:left}
+.dt th{font-size:12.5px;color:var(--muted)}
+.cap{border:1.5px dashed var(--line);border-radius:16px;padding:18px}
+.theory{background:var(--surface2);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
+.tcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface)}
+.tcard .who{font-size:13px;color:var(--pri);font-weight:700}
+.tcard .ex{background:var(--surface2);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:10px 0}
+.road .q{background:var(--surface2);border-radius:12px;padding:12px}
+.road .q b{display:block;color:var(--pri)}
+.road .q ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+footer.cr{text-align:center;color:var(--muted);font-size:13px;margin-top:28px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <button class="brand" onclick="A.home()">진로 <span>한 걸음</span> 상담실</button>
+  <nav id="steps" aria-label="상담 단계"></nav>
+</div></header>
+<main class="wrap" id="app"><p class="muted">불러오는 중…</p></main>
+
+<script>
+{
+"use strict";
+
+/* =====================================================================
+   연수 강사용: 아래 DEFAULT_MATERIAL을 최신 입시·진로 연수 자료로 바꿔서 배포하세요.
+   원장님은 앱의 [연수 자료] 화면에서 내용을 보충·수정할 수 있습니다.
+   ===================================================================== */
+const DEFAULT_MATERIAL = `[샘플 연수 자료 · 2026년 12월 공식 발표·보도 대조 · 연수 전 최신 발표로 다시 확인해 주세요]
+
+1. 대입 제도
+■ 2028학년도 대입 개편(2023년 12월 확정, 2025년 고1부터 적용)
+- 수능: 국어·수학·탐구의 선택과목이 없어지고 문과·이과 모두 같은 시험을 봄. 사회·과학은 통합사회·통합과학으로 공통 응시. ‘심화수학’은 도입되지 않음. 영어·한국사는 선택과목 폐지 대상이 아님(세부 평가 방식은 평가원 공지 확인).
+- 고교 내신: 9등급에서 5등급 상대평가로 바뀜. 1등급 10%, 2등급 24%(누적 34%), 3등급 32%(누적 66%), 4등급 24%(누적 90%), 5등급 10%. 성취평가(A~E)를 함께 기재.
+- 예외: 사회·과학 융합선택 과목은 절대평가(A~E)만 기재. 체육·예술·과학탐구실험·교양 과목은 석차등급을 기재하지 않음.
+■ 전형 구조
+- 수시: 학생부교과(내신 중심), 학생부종합(학생부 전반을 종합 평가), 논술, 실기·실적. 수시는 최대 6회 지원.
+- 정시: 수능 위주. 가·나·다 군별로 1곳씩 최대 3회 지원(같은 군 중복 지원 불가). 과학기술 특성화대학·사관학교 등은 횟수 제한에서 제외. 일부 대학은 정시에도 교과 성적을 반영하므로 모집요강 확인.
+- 2024학년도부터 자기소개서 폐지. 수상 경력, 독서 활동, 개인 봉사 실적, 자율동아리는 대입에 반영되지 않음(정규 동아리 활동은 반영). 교과 세부능력 및 특기사항(세특)의 중요성이 커짐.
+■ 일정(해마다 다름 — 해당 연도 확인)
+- 수시 원서 접수는 대개 9월, 수능은 11월, 정시 원서 접수는 12월 말~1월 초(예: 2027학년도 정시는 2027년 1월 4~7일 중 대학별 3일 이상).
+- 세부 내용은 대교협 ‘대학입학전형기본사항’과 대학별 모집요강으로 확정됨. 대입정보포털 ‘어디가’에서 확인.
+
+2. 고교학점제·고입
+■ 고교학점제(2025학년도 고1부터 전면 시행)
+- 학생이 진로에 따라 과목을 골라 듣고, 3년간 192학점(교과 174 + 창의적 체험활동 18, 공통과목 48학점 포함)을 채우면 졸업.
+- 이수 기준(2026년 1월 국가교육위원회 개정): 공통과목은 출석률 3분의 2 이상과 학업성취율 40% 이상을 함께 봄. 선택과목은 출석률만 적용. 2026년 3월부터 고1·2, 2027년부터 고3에 적용(2025학년도에는 모든 과목에 두 기준을 모두 적용했음).
+- 학업성취율이 기준에 못 미치면 최소 성취수준 보장지도(보충 지도)를 받음.
+- 과목 구조: 공통과목 → 일반선택 → 진로선택·융합선택. 학교에 없는 과목은 공동교육과정이나 온라인 학교로 들을 수 있음.
+- 상담 포인트: 희망 진로·학과와 관련된 과목을 골랐는지가 학생부종합전형에서 의미 있게 보일 수 있음. 대학별 권장 과목은 대학 발표 자료로 확인.
+■ 고입
+- 고교 유형: 일반고, 특수목적고(과학고·외국어고·국제고·예술고·체육고·마이스터고), 특성화고, 자율형 사립고 등. 영재학교는 별도 법에 따라 선발.
+- 전기(먼저 선발): 영재학교(상반기) → 과학고(8월 무렵) → 예술고·체육고·마이스터고(10월 무렵) → 특성화고(11월 무렵).
+- 후기(12월 무렵): 일반고, 자사고, 외고·국제고. 외고·국제고·자사고 중 1곳에 지원하면서 불합격에 대비해 일반고 배정에도 지원할 수 있는 지역이 있음. 마이스터고 불합격자는 특성화고에 다시 지원할 수 있음.
+- 정확한 일정과 방식은 시·도마다 다르므로 거주 지역 시·도교육청 고입 기본계획을 확인.
+
+3. 초·중 진로교육
+- 중학교 자유학기: 2022 개정 교육과정에 따라 2025년 중1부터 기존 자유학년제 대신 1학년 한 학기 운영. 일제식 지필평가를 하지 않고, 결과는 학생부에 문장으로 기록되며 고입 내신에 반영되지 않음.
+- 진로연계교육: 상급 학교 진학을 앞둔 시기(초6, 중3 등)에 다음 학교생활과 진로를 준비하는 교육. 초6은 창의적 체험활동과 관련 교과를 합쳐 10시간 이상 편성(2026학년도 지침). 중학교 운영은 학교 재량이 커서 학교마다 다름.
+- 학교 진로 활동: 창의적 체험활동의 ‘진로 활동’, 중학교 ‘진로와 직업’ 과목, 진로전담교사 상담.
+- 무료 진로 자원: 커리어넷(청소년 직업흥미·직업가치관·진로준비 검사, 직업·학과 정보), 고용24(work24.go.kr, 옛 워크넷 — 무료 직업심리검사와 해석 상담), 꿈길(진로체험 프로그램).
+- 초등 상담 포인트: 직업을 일찍 정하기보다 좋아하는 것·잘하는 것을 넓게 경험하게 돕기.
+
+4. 학원 상담 원칙
+- 합격이나 등급 상승을 장담하지 않는다. 불확실한 정보는 “확인해서 다시 안내드리겠습니다”라고 말한다.
+- 불안을 키워 수업 등록을 권하지 않는다. 학생의 학교 진로 활동과 공공 진로 자원도 함께 안내한다.`;
+
+const KEY = "jinro-hangeoleum-v1";
+const MIN_T = 5, MAX_T = 30, IDLE_MS = 45000;
+const LV = {초:"초등", 중:"중학", 고:"고교"};
+const STAGE_NAME = {pre:"사전 상담", practice:"연습", post:"사후 상담"};
+const TECH = {E:"반영", Q:"질문", S:"요약", A:"조언", I:"안내", O:"기타"};
+const SATIR = {회유형:"🐶", 비난형:"🦁", 초이성형:"🦉", 산만형:"🐿️", 일치형:"🐬"};
+const SATIR_DESC = {
+  회유형:"상대 비위를 맞추며 자기 의견은 양보하는 경향",
+  비난형:"지적·평가가 앞서며 대화의 주도권을 쥐려는 경향",
+  초이성형:"논리·정보 위주로, 감정과는 거리를 두는 경향",
+  산만형:"상황을 가볍게 넘기거나 화제를 돌리는 경향",
+  일치형:"생각·감정·표현이 일치하고 유연하며 안정적인 경향"
+};
+const IDENT = {
+  성취:"스스로 여러 길을 알아본 뒤 정한 목표가 있고, 그 이유를 자기 말로 설명할 수 있다.",
+  유예:"여러 진로 사이에서 탐색 중이라 불안하고 아직 결정하지 못했다.",
+  유실:"부모나 주변이 정해 준 진로를 자기 생각처럼 말하지만, 깊이 물으면 흔들린다.",
+  혼미:"진로 생각 자체를 피하고 '아무거나요', '몰라요'로 넘긴다."
+};
+const STYLE = {
+  "권위 있는":"따뜻하지만 기준이 분명하고, 아이와 대화할 줄 안다.",
+  "권위주의적":"통제와 지시 위주, 결과 중심이며 반박에 예민하다.",
+  "허용적":"아이 뜻을 존중하지만 기준이 약하고, 학원에 다 맡기려 한다.",
+  "방임적":"관심이 적고, 짧게 답하며 상담을 빨리 끝내려 한다."
+};
+const NV = ["고개를 끄덕임","몸을 앞으로 기울임","따뜻한 미소","안타까운 표정","잠시 침묵","메모하기"];
+
+const SCEN = [
+  {key:"grade", title:"성적 하락·학부모 불만", mode:"parent", level:"중",
+   desc:"성적이 떨어져 학원에 책임을 묻는 학부모, 말없는 학생",
+   focus:"방어하지 않고 불만을 듣기, 사실과 감정을 나누기, 과잉 약속 금지",
+   sample:"중2 남학생. 수학 학원 1년째 다님. 지난 중간고사 수학이 92점에서 71점으로 떨어짐. 말수가 적고 수업 중 질문을 거의 하지 않음. 게임을 좋아함.\n어머니가 성적표를 보고 학원에 전화해 '1년이나 다녔는데 왜 떨어졌냐'고 불만을 말함. 결과를 중시하고 통제적인 편.\n학생은 사실 새로 바뀐 반에서 친구와 어울리지 못해 힘들고, 진도가 빨라 따라가기 버겁다고 느끼지만 엄마에게 말하지 못함."},
+  {key:"career", title:"진로·입시 전략", mode:"solo", level:"고",
+   desc:"하고 싶은 일과 주변 기대 사이에서 흔들리는 학생",
+   focus:"흥미·강점 탐색, 연수 자료에 근거한 정보 제공 타이밍",
+   sample:"고2 여학생. 국어·영어를 잘하고 수학이 약함. 내신은 3등급대. 미디어·콘텐츠 기획에 관심이 있지만 '그걸로 먹고살 수 있냐'는 말을 들어 자신이 없음. 부모님은 간호학과를 권함.\n성실하고 정리를 잘하지만 중요한 결정을 남에게 미루는 편. 학생부종합전형을 준비해야 할지 고민함."},
+  {key:"quit", title:"그만두려는 학생", mode:"solo", level:"고",
+   desc:"지쳐서 학원을 그만두겠다는 학생",
+   focus:"붙잡기보다 이유 이해하기, 번아웃 알아차리기, 저항과 함께 구르기",
+   sample:"고1 남학생. 이 종합학원에 3년째 다님. 최근 숙제를 자주 안 해 오고 지각이 잦음. '학원 그만두고 혼자 할래요'라고 말함.\n밤늦게까지 학원 두 곳을 다니며 지쳐 있음. 열심히 해도 성적이 그대로라 '해도 안 된다'는 무력감이 큼. 운동을 좋아했지만 공부 때문에 그만둔 상태."},
+  {key:"conflict", title:"부모·자녀 갈등", mode:"parent", level:"고",
+   desc:"의대를 원하는 아버지와 다른 꿈을 가진 학생",
+   focus:"양쪽에 고르게 말하기, 학생의 목소리 끌어내기, 한쪽 편에 서지 않기",
+   sample:"고1 여학생과 아버지. 아버지는 의대 진학을 강하게 원하고 선행 학습 반 추가를 요구함. '선생님도 의대가 낫다고 생각하시죠?'라며 동의를 구하는 편.\n학생은 그림과 디자인을 좋아해 디자인 계열 진학을 생각하지만 아버지 앞에서는 말을 아낌. 내신은 2등급대 중반."},
+  {key:"custom", title:"직접 만들기", mode:"solo", level:"중",
+   desc:"우리 학원에서 실제로 겪는 상황을 직접 적어요",
+   focus:"원장님이 정한 연습 목표",
+   sample:""}
+];
+
+const THEORY = [
+  {t:"공감·존중·진솔함", who:"칼 로저스 · 인간중심 상담",
+   idea:"상대의 마음을 그 사람 입장에서 이해하고(공감적 이해), 조건 없이 존중하며(무조건적 긍정적 존중), 꾸밈없이 대할 때(일치성) 마음이 열립니다. 앱의 관계형성 점수가 이 세 축을 따릅니다.",
+   ex:"“성적표 보시고 많이 놀라셨겠어요. 어머님이 제일 마음에 걸리신 부분이 어디세요?”"},
+  {t:"상담의 기본 기술", who:"앨런 아이비 · 미세기술",
+   idea:"주의 기울이기, 재진술, 감정 반영, 열린·닫힌 질문, 요약은 모든 상담의 벽돌입니다. 앱은 내 말을 이 기준으로 반영·질문·요약·조언·안내로 나눕니다.",
+   ex:"“정리해 보면, 진도는 따라가는데 시험 때 시간이 모자랐다는 거구나.”"},
+  {t:"탐색 → 통찰 → 실행", who:"클라라 힐 · 3단계 조력 모델",
+   idea:"충분히 듣고(탐색), 스스로 깨닫게 돕고(통찰), 그다음에 함께 방법을 정합니다(실행). 탐색을 건너뛴 조언은 잘 닿지 않습니다.",
+   ex:"“방법을 정하기 전에, 요즘 수학 시간이 어떤지부터 들어 볼게.”"},
+  {t:"동기강화 대화", who:"밀러·롤닉 · 동기강화상담",
+   idea:"열린 질문, 인정, 반영, 요약(OARS)으로 학생 스스로 ‘변화 대화’를 꺼내게 합니다. 저항에는 설득 대신 함께 구릅니다.",
+   ex:"“그만두고 싶을 만큼 지쳤구나. 그래도 지금까지 버텨 온 이유가 있었다면 뭐였을까?”"},
+  {t:"해결중심 질문", who:"드세이저·김인수 · 해결중심 상담",
+   idea:"문제보다 이미 잘되고 있는 것에 주목합니다. 척도 질문, 예외 질문, 기적 질문을 쓰면 가점이 있습니다.",
+   ex:"“요즘 공부할 마음이 0에서 10 중에 몇 점쯤이야? 1점만 올라가면 뭐가 달라져 있을까?”"},
+  {t:"다섯 가지 대화 자세", who:"버지니아 사티어 · 의사소통 유형",
+   idea:"회유형·비난형·초이성형·산만형·일치형. 나와 상대, 상황을 모두 존중하는 일치형이 목표입니다. 결과 화면에서 내 유형 비율을 보여 줍니다.",
+   ex:"“어머님 걱정도 충분히 이해돼요. 저도 아이 이야기를 직접 더 들어 보고 싶어요.”"},
+  {t:"청소년의 마음 발달", who:"에릭슨 · 마샤 · 엘킨드",
+   idea:"초등은 ‘해낼 수 있다’는 느낌(근면성)에, 청소년은 ‘나는 누구인가’(정체감)에 민감합니다. 정체성 지위(성취·유예·유실·혼미), 모두가 나만 본다는 느낌(상상의 청중), 아무도 내 마음 모른다는 느낌(개인적 우화)을 이해하면 반응이 보입니다.",
+   ex:"“다들 너만 본다고 느껴지면 손 들고 질문하기 정말 부담스럽지.”"},
+  {t:"학부모와 가족 이해", who:"바움린드 · 보웬 · 토머스 고든",
+   idea:"양육 유형(권위 있는·권위주의적·허용적·방임적)에 따라 학부모의 말이 달라집니다. 가족 갈등에서 상담자가 한쪽 편이 되는 ‘삼각관계’에 끌려가지 않고, 나-전달법과 적극적 경청으로 양쪽을 존중합니다.",
+   ex:"“아버님이 아이 앞날을 정말 많이 생각하시네요. 저는 지민이 생각도 같이 들어 보고 싶어요.”"},
+  {t:"동기와 자신감", who:"반두라 · 데시&라이언 · 드웩",
+   idea:"작은 성공 경험이 자기효능감을 키우고, 자율성·유능감·관계성이 채워질 때 스스로 공부합니다. 재능이 아니라 노력과 전략을 칭찬하면(성장 마인드셋) 다시 도전합니다.",
+   ex:"“머리가 좋아서가 아니라, 오답 노트를 끝까지 한 게 효과가 있었네.”"},
+  {t:"진로 발달과 탐색", who:"홀랜드 · 슈퍼 · 갓프레드슨 · 사비카스 · 크롬볼츠",
+   idea:"흥미 유형(RIASEC), 나이에 맞는 진로 발달 과제, 성 역할·평판 때문에 꿈을 일찍 좁히지 않기, 진로적응성(관심·통제·호기심·자신감), 우연을 기회로 만드는 태도(계획된 우연)를 봅니다. 진로 로드맵이 이 틀로 만들어집니다.",
+   ex:"“아직 못 정한 건 문제가 아니야. 요즘 시간 가는 줄 모르고 했던 일이 있다면 뭐였어?”"}
+];
+
+/* ---------------- state ---------------- */
+function freshCase(){
+  return {pre:{turns:[],result:null,draft:""}, practice:{turns:[],draft:""}, post:{turns:[],result:null,draft:""}};
+}
+function fresh(){
+  return {v:1, view:"home", academy:{type:"종합학원", levels:"", subjects:""}, material:null, cases:[], cur:null, outTab:"report"};
+}
+let S = load() || fresh();
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY); if(!raw) return null;
+    const st = Object.assign(fresh(), JSON.parse(raw));
+    st.cases.forEach(c=>{
+      c.st = Object.assign(freshCase(), c.st||{});
+      ["pre","practice","post"].forEach(k=>{
+        const d = c.st[k]; d.turns = d.turns||[];
+        while(d.turns.length && d.turns[d.turns.length-1].who==="me"){ const t = d.turns.pop(); d.draft = t.text||""; }
+      });
+      c.out = Object.assign({log:"",checks:[],logOk:"",roadmap:null,reflect:{change:"",quote:"",act:""},cheer:null}, c.out||{});
+    });
+    if(st.view.startsWith("chat") || st.view.startsWith("res")){ if(!st.cases.find(c=>c.id===st.cur)) st.view = "home"; }
+    return st;
+  }catch(e){ return null; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const U = {busy:false, finishing:false, err:"", xp:{}, cardText:"", nv:[], to:"both", making:false, outBusy:"", impArm:"", delArm:"", turnStart:null, firstKey:null, idleShown:false};
+
+/* ---------------- helpers ---------------- */
+function esc(v){ if(v===null||v===undefined) return ""; return String(v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function clamp(n,a,b){ n = Number(n); if(isNaN(n)) return a; return Math.max(a, Math.min(b, n)); }
+function trunc(s,n){ s = String(s||""); return s.length>n ? s.slice(0,n)+"…" : s; }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function cur(){ return S.cases.find(c=>c.id===S.cur) || null; }
+function material(){ return (S.material!==null && S.material!==undefined) ? S.material : DEFAULT_MATERIAL; }
+function josa(w,a,b){ const c = String(w||"").trim().slice(-1).charCodeAt(0); if(!(c>=0xAC00&&c<=0xD7A3)) return b; const j=(c-0xAC00)%28; return (j===0||j===8)?b:a; }
+async function copyText(text, btn){
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){
+    try{ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); ok=document.execCommand("copy"); ta.remove(); }catch(e2){}
+  }
+  if(btn){ const o=btn.textContent; btn.textContent = ok?"복사했어요":"복사하지 못했어요. 직접 선택해 주세요"; setTimeout(()=>{btn.textContent=o;},1600); }
+}
+
+/* ---------------- privacy ---------------- */
+const NOT_NAME = /^(이|그|저|해당|우리|다른|한|새|신입|남|여|모든|일반|재수|수험|문과|이과|예체능|학원|담당|여러|많은|어린|중|고|초|우리반|같은|옆반|어떤|마음|이번|지난)$/;
+function findIds(text, extra){
+  const t = String(text||""), f = [];
+  (t.match(/01\d[-\s.]?\d{3,4}[-\s.]?\d{4}/g)||[]).forEach(x=>f.push(x));
+  (t.match(/\d{6}[-\s]?\d{7}/g)||[]).forEach(x=>f.push(x));
+  (t.match(/[가-힣]{2,8}(초등학교|중학교|고등학교)/g)||[]).forEach(x=>f.push(x));
+  (t.match(/이름\s*[:：]\s*[가-힣]{2,4}/g)||[]).forEach(x=>f.push(x));
+  (t.match(/[가-힣]{2,3}\s?(학생|군|양|씨)(?=[은는이가을를의에도과와께,.\s)]|$)/g)||[]).forEach(x=>{
+    const nm = x.replace(/\s?(학생|군|양|씨)$/,"");
+    if(!NOT_NAME.test(nm) && !/(생|원|님|들|반|급|년)$/.test(nm)) f.push(x.trim());
+  });
+  (extra||[]).filter(Boolean).forEach(n=>{ if(n.length>=2 && t.includes(n)) f.push(n); });
+  return Array.from(new Set(f));
+}
+function maskText(text){
+  const found = findIds(text);
+  let t = String(text||"");
+  t = t.replace(/01\d[-\s.]?\d{3,4}[-\s.]?\d{4}/g,"(연락처)")
+       .replace(/\d{6}[-\s]?\d{7}/g,"(번호)")
+       .replace(/[가-힣]{2,8}(초등학교|중학교|고등학교)/g,(m,g)=>"○○"+g)
+       .replace(/이름\s*[:：]\s*[가-힣]{2,4}/g,"이름: (가림)");
+  found.filter(x=>/(학생|군|양|씨)$/.test(x)).forEach(x=>{ t = t.split(x).join("학생"); });
+  return {text:t, found};
+}
+
+/* ---------------- AI layer ---------------- */
+let sampleP = null;
+function getSample(){
+  if(!sampleP){
+    sampleP = (window.claude && window.claude.use) ? window.claude.use("sample").catch(()=>null) : Promise.resolve(null);
+  }
+  return sampleP;
+}
+async function need(){ const s = await getSample(); if(!s) throw {code:"not_declared"}; return s; }
+async function askText(input, opts){ const s = await need(); const r = await s(input, opts||{}); return String((r&&r.text)||"").trim(); }
+async function askJson(input, opts){ const s = await need(); return await s.json(input, opts||{}); }
+const NO_RETRY = ["not_granted","not_declared","rate_limited","session_expired","refused","capability_disabled","sampling_disabled"];
+function errMsg(e){
+  const c = e && e.code;
+  if(c==="not_granted"||c==="not_declared"||c==="capability_disabled"||c==="sampling_disabled") return "AI를 사용할 수 없는 상태예요. 첫 화면의 ‘사용 전 확인’에서 사본 만들기와 사용 동의를 확인해 주세요.";
+  if(c==="rate_limited") return "AI 사용 한도에 걸린 것 같아요. 기록은 그대로 남아 있으니 잠시 뒤 다시 시도해 주세요.";
+  if(c==="session_expired") return "로그인이 만료됐어요. claude.ai에 다시 로그인해 주세요.";
+  if(c==="refused") return "AI가 이 내용에는 답하지 못했어요. 표현을 조금 바꿔 다시 시도해 주세요.";
+  return "AI 응답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+}
+
+/* ---------------- 학생·학부모 카드 ---------------- */
+async function makeCard(raw, scen, level, mode){
+  const sc = SCEN.find(x=>x.key===scen) || SCEN[4];
+  const prompt = `학원 상담 역할극에 쓸 가상 인물 카드를 만듭니다. 아래 원장님이 적은 자료를 바탕으로, 자료에 없는 부분은 상황에 어울리게 채우되 자료와 어긋나지 않게 하세요.
+[상황] ${sc.title} — ${sc.desc}
+[학교급] ${LV[level]}  [상담 형태] ${mode==="parent" ? "학생과 학부모가 함께 오는 동석 상담" : "학생 단독 상담"}
+[원장님 자료]
+${raw}
+
+규칙:
+- 실제 이름은 쓰지 말고, 학생은 흔한 한국 이름(성 없이 2글자)으로 새 가명을 붙입니다.
+- identity는 마샤의 정체성 지위(성취|유예|유실|혼미) 중 자료에 가장 맞는 것. 초등학생이면 진로 탐색 초기라 대개 '혼미' 또는 '유예'.
+- riasec은 홀랜드 흥미유형 중 두드러진 1~2개 알파벳(R,I,A,S,E,C).
+- hidden(숨은 마음)은 처음에는 말하지 않는 진짜 고민. 자해·학대·질병 같은 무거운 설정은 만들지 않습니다.
+${mode==="parent" ? "- 학부모 style은 바움린드 양육유형(권위 있는|권위주의적|허용적|방임적) 중 하나." : "- parent는 null."}
+JSON으로만 답하세요:
+{"student":{"alias":"가명","grade":"예: 중2","gender":"여|남","surface":["겉으로 보이는 모습 2~3개, 각 30자 이내"],"academic":"성적·학습 상황 한 줄","strengths":["강점 1~2개"],"hidden":"숨은 마음 1~2문장","voice":"말투 특징 한 줄","identity":"성취|유예|유실|혼미","riasec":"예: AS","open_when":"마음을 여는 조건 한 줄","close_when":"마음을 닫는 조건 한 줄"},
+ "parent":${mode==="parent" ? `{"role":"어머니|아버지","style":"권위 있는|권위주의적|허용적|방임적","surface":["겉으로 보이는 모습 2개"],"wish":"학원·아이에게 바라는 것 한 줄","hidden":"속마음 한 문장","voice":"말투 특징 한 줄"}` : "null"}}`;
+  const r = await askJson(prompt, {modelTier:"default", cache:false});
+  const s = r && r.student;
+  if(!s || !s.alias) throw {code:"invalid_json"};
+  const card = {student:{
+    alias:trunc(String(s.alias).trim(),6), grade:String(s.grade||""), gender:s.gender==="남"?"남":"여",
+    surface:(Array.isArray(s.surface)?s.surface:[]).map(String).slice(0,3), academic:String(s.academic||""),
+    strengths:(Array.isArray(s.strengths)?s.strengths:[]).map(String).slice(0,2), hidden:String(s.hidden||""),
+    voice:String(s.voice||""), identity:IDENT[s.identity]?s.identity:"유예", riasec:String(s.riasec||"").toUpperCase().replace(/[^RIASEC]/g,"").slice(0,2),
+    open_when:String(s.open_when||""), close_when:String(s.close_when||"")
+  }, parent:null};
+  if(mode==="parent"){
+    const p = r.parent || {};
+    card.parent = {role:p.role==="아버지"?"아버지":"어머니", style:STYLE[p.style]?p.style:"권위주의적",
+      surface:(Array.isArray(p.surface)?p.surface:[]).map(String).slice(0,2), wish:String(p.wish||""), hidden:String(p.hidden||""), voice:String(p.voice||"")};
+  }
+  return card;
+}
+
+/* ---------------- 역할극 프롬프트 ---------------- */
+function levelRule(level){
+  if(level==="초") return "초등학생답게 짧고 구체적인 말을 씁니다. 어려운 단어나 추상적인 질문(예: '너의 가치관은?')에는 '잘 모르겠어요'처럼 답합니다. 잘한다는 느낌과 친구와의 비교에 민감합니다(에릭슨: 근면성 대 열등감).";
+  if(level==="중") return "중학생답게 귀찮은 듯 짧게 답하다가, 존중받는다고 느끼면 말이 길어집니다. '다들 나만 본다'(상상의 청중), '아무도 내 마음 모른다'(개인적 우화) 같은 청소년 특유의 느낌이 말에 묻어납니다(엘킨드).";
+  return "고등학생답게 현실적이고 다소 방어적입니다. 입시 압박 속에서 '나는 뭘 하고 싶은가'를 고민합니다(에릭슨: 정체감 대 역할 혼미). '어차피', '다들' 같은 말을 쓰기도 합니다.";
+}
+function scenRule(scen){
+  return ({
+    grade:"학부모는 처음에 성적 하락에 대한 불만과 책임 추궁으로 시작합니다. 상담자가 방어하거나 변명하면 더 화를 내고, 걱정하는 마음을 알아주고 사실(점수·수업 상황)과 감정을 나눠 주면 누그러집니다. 학생은 엄마 앞에서 거의 말하지 않다가, 상담자가 직접 존중하며 물으면 조금씩 진짜 이유를 꺼냅니다.",
+    career:"학생은 관심 분야가 있지만 '그걸로 될까' 하는 불안 때문에 확신하지 못합니다. 상담자가 바로 전형·학과를 정해 주면 '네…' 하고 흐려지고, 흥미와 강점을 궁금해하면 구체적인 경험을 이야기합니다.",
+    quit:"학생은 번아웃 상태입니다(매슬랙): 지쳐 있음(소진), '어차피 해도 안 돼요' 같은 냉소, 해 봤자 소용없다는 느낌(효능감 저하). 상담자가 붙잡으려 설득하거나 훈계하면 더 단호하게 그만두겠다고 합니다. 그 마음을 인정해 주면(저항과 함께 구르기) 사실은 잘하고 싶었다는 마음을 조금씩 꺼냅니다.",
+    conflict:"학부모는 자기 뜻을 강하게 말하며 상담자를 자기 편으로 끌어들이려 합니다('선생님도 그렇게 생각하시죠?' — 보웬의 삼각관계). 학생은 부모 앞에서 말을 아끼고 눈치를 봅니다. 상담자가 한쪽 편을 들면 다른 쪽이 마음을 닫습니다. 상담자가 학생에게 직접 묻고 존중하면 학생이 조금씩 자기 꿈을 말합니다.",
+    custom:""
+  })[scen] || "";
+}
+function rolePrompt(c){
+  const s = c.card.student, p = c.card.parent;
+  let t = `당신은 학원 상담 역할극의 상대 역할을 맡습니다. 상담자는 학원 원장 또는 강사이며 상담 연습 중입니다. 아래 설정을 벗어나지 마세요.
+
+[학생] ${s.alias}(${s.grade}, ${s.gender==="남"?"남학생":"여학생"})
+- 겉모습: ${s.surface.join(" / ")}
+- 학습 상황: ${s.academic}
+- 강점: ${s.strengths.join(", ")}
+- 숨은 마음(신뢰가 쌓이기 전에는 말하지 않음): ${s.hidden}
+- 말투: ${s.voice}
+- 진로 정체성(마샤): ${s.identity} — ${IDENT[s.identity]||""}
+- 흥미 유형(홀랜드): ${s.riasec||"뚜렷하지 않음"}
+- 마음을 여는 때: ${s.open_when}
+- 마음을 닫는 때: ${s.close_when}
+- 학교급 특징: ${levelRule(c.level)}`;
+  if(p){
+    t += `
+
+[학부모] ${s.alias}의 ${p.role}
+- 양육 유형(바움린드): ${p.style} — ${STYLE[p.style]||""}
+- 겉모습: ${p.surface.join(" / ")}
+- 바라는 것: ${p.wish}
+- 속마음(쉽게 드러내지 않음): ${p.hidden}
+- 말투: ${p.voice}`;
+  }
+  t += `
+
+[상황] ${(SCEN.find(x=>x.key===c.scen)||{}).title||""}. ${scenRule(c.scen)}
+
+[반응 규칙]
+- 신뢰(라포)가 쌓이기 전에는 숨은 마음을 말하지 않고, 짧고 다소 방어적으로 답합니다. 신뢰가 쌓이면 한 번에 다 말하지 않고 조금씩 단서를 흘립니다.
+- 상담자가 섣불리 조언하거나 판단·훈계하면 짧고 거리감 있게 반응합니다. 공감하고 존중하며 궁금해하면 조금씩 마음을 엽니다.
+- 상담자가 성적·합격을 장담하거나("무조건 오릅니다"), 불안을 부추겨 수업 등록을 권하면 학생은 더 위축되고, 학부모는 잠깐 솔깃하다가도 믿음을 잃습니다.
+- 입시·제도 정보는 아래 [연수 자료] 범위 안에서만 사실로 다룹니다. 학부모는 주변에서 들은 부정확한 이야기를 할 수 있습니다.
+- 상담자의 말 앞의 [비언어: …]는 표정·자세·침묵입니다. 알아차리고 자연스럽게 반응하되 대괄호를 입 밖에 내지 않습니다. [학생에게]/[학부모에게]/[두 분께]는 상담자가 누구에게 말했는지입니다.
+- 한 사람당 1~3문장. 매번 같은 패턴으로 답하지 말고, 상담자의 말에 따라 길이와 온도를 사람처럼 달리합니다.
+- 자신이 AI이거나 역할극 중이라는 사실은 말하지 않습니다. 자해·자살을 묻는 질문에는 "그런 생각은 없어요"라고 분명히 답합니다.
+- 상담이 마무리되는 분위기(끝인사, 감사·작별 인사)가 되면 한 번만 인사하고 끝내며 end를 true로 합니다. 상담자 말이 5번이 되기 전에는 먼저 끝내지 않습니다.
+
+[연수 자료]
+${trunc(material(),4500)}`;
+  return t;
+}
+function speakerName(c, who){
+  if(who==="parent") return `학부모(${c.card.parent ? c.card.parent.role : ""})`;
+  if(who==="student") return `학생 ${c.card.student.alias}`;
+  return "상담자";
+}
+const TO_LABEL = {student:"학생에게", parent:"학부모에게", both:"두 분께"};
+function meLine(c, t){
+  const nv = (t.nv&&t.nv.length) ? `[비언어: ${t.nv.join(", ")}] ` : "";
+  const to = c.mode==="parent" ? `[${TO_LABEL[t.to||"both"]}] ` : "";
+  return to + nv + (t.text || "(말 없이 비언어 표현만)");
+}
+function transcript(c, turns){
+  return turns.map(t=> t.who==="me" ? `상담자: ${meLine(c,t)}` : `${speakerName(c,t.who)}: ${t.text}`).join("\n");
+}
+async function roleReply(c, turns){
+  const n = turns.filter(t=>t.who==="me").length;
+  const fmt = c.mode==="parent"
+    ? `다음에 이어질 반응을 JSON으로만 답하세요. 상황에 맞게 학생과 학부모 중 한 사람 또는 두 사람이 말합니다(상담자가 학생에게 물었으면 대개 학생이 답하고, 학부모가 끼어들 수 있음).
+{"replies":[{"who":"parent|student","text":"..."}],"end":false}`
+    : `다음 학생의 반응을 JSON으로만 답하세요: {"replies":[{"who":"student","text":"..."}],"end":false}`;
+  const prompt = `${rolePrompt(c)}
+
+[지금까지의 대화] (상담자 발화 ${n}번째)
+${transcript(c, turns)}
+
+${fmt}`;
+  const r = await askJson(prompt, {modelTier:"default", cache:false});
+  let reps = (r && Array.isArray(r.replies)) ? r.replies : [];
+  reps = reps.map(x=>({who:(c.mode==="parent" && x && x.who==="parent") ? "parent" : "student", text:String((x&&x.text)||"").replace(/\[[^\]]*\]/g,"").trim()}))
+             .filter(x=>x.text).slice(0,2);
+  if(!reps.length) throw {code:"invalid_json"};
+  return {replies:reps, end: !!(r && r.end) && n>=MIN_T};
+}
+
+/* ---------------- 발화 채점: AI는 특징만 분류, 점수는 앱 규칙 ---------------- */
+const ADVICE_RE = /(세요(?![?？])|보세요|보시|해 ?봐|하자|해야|하지 ?마|권해|추천|힘내|파이팅|어때요|방법|는 ?게 ?좋|도록|면 ?돼|시키|등록)/;
+const ETH_RE = /(무조건|100 ?%|보장|장담|책임지고|확실히|반드시|틀림없이|지금 안 하면|지금 아니면|늦(어|었|습|으)|뒤처|다른 (애|친구|학생)들은|등록|신청|추가 ?(수업|반)|특강|패키지|프리미엄|선행)/;
+const STRONG_RE = /(무조건|100 ?%|보장|장담|책임지고).{0,12}(오르|올려|합격|붙|됩|돼)/;
+const GREET_RE = /(안녕|잘 ?지냈|어떻게 ?지냈|지내셨|반가|오랜만|요즘 ?어때|요즘 ?어떠|오셨|와 ?줘서|와 ?주셔서)/;
+const SAY_RULES = `말하기 규칙: ① 상대가 실제로 말했거나 분명히 드러낸 내용·감정만 짚습니다(말하지 않은 것은 단정하지 않음). ② 질문은 경험·생각·마음을 더 듣는 열린 질문(왜? 추궁, 예/아니오, 유도 질문 금지). ③ 조언·해결책·훈계·'힘내' 같은 상투적 격려 금지. ④ 합격·성적 장담, 불안 조장, 수업 등록 권유 금지. ⑤ 한두 문장, 학원 원장·강사가 평소 쓰는 자연스러운 구어체(학생에게는 다정한 반말 또는 존댓말, 학부모에게는 존댓말). '그 감정을 느끼고 계시는군요' 같은 어색한 전문 상담가식 말투 금지.`;
+
+function scoreOf(f, level){
+  const has = k => f.tags.includes(k);
+  let d = 0;
+  if(has("E")) d += {accurate:6, partial:3, off:-1, none:3}[f.reflection];
+  if(has("Q")) d += {open_explore:4, open_other:2, closed:1, leading:-3, none:2}[f.question];
+  if(has("E") && has("Q") && f.reflection!=="off" && /^open/.test(f.question)) d += 2;
+  if(has("S")) d += 4;
+  d += {none:0, info:0, suggestion:-2, directive:-5}[f.advice];
+  if(f.solution!=="none") d += 3;
+  if(f.affirm==="effort") d += 2; else if(f.affirm==="ability") d -= 1;
+  d += {none:0, overpromise:-6, fear:-6, sales:-4}[f.ethics];
+  if(f.info==="inconsistent") d -= 3;
+  if(level==="초" && f.level_fit==="too_abstract") d -= 2;
+  if(f.pace==="too_fast" && has("Q")) d -= 2;
+  if(f.reaction==="opened"){ d += 3; if(d<1) d = 1; }
+  else if(f.reaction==="closed"){ d -= 3; if(d>-1) d = -1; }
+  return Math.round(clamp(d,-12,12));
+}
+function normTags(v){
+  let a = Array.isArray(v) ? v : String(v||"").split(/[^A-Za-z]+/);
+  a = a.map(x=>String(x).trim().toUpperCase()).filter(x=>["E","Q","S","A","I","O"].includes(x));
+  return a.filter((x,i)=>a.indexOf(x)===i);
+}
+const pick = (v, list, dflt) => list.includes(v) ? v : dflt;
+function cleanReason(raw, d){
+  let t = String(raw||"").replace(/\s+/g," ").trim();
+  const INTERNAL = /(opened|closed|neutral|unknown|accurate|partial|open_explore|open_other|leading|suggestion|directive|overpromise|scaling|exception|\b[EQSAIO]\b|분류|판단)/i;
+  t = (t.split(/(?<=[.!?])\s+/).filter(x=>!INTERNAL.test(x))[0] || "").trim();
+  if(t.length>50) t = t.slice(0,48)+"…";
+  if(!t) t = d>=6 ? "마음을 정확히 헤아린 반응이에요." : d>=3 ? "상대가 마음을 열 수 있는 반응이에요." : d>0 ? "무난하게 이어 간 반응이에요." : d===0 ? "관계에 큰 변화는 없는 반응이에요." : "상대가 부담을 느낄 수 있는 반응이었어요.";
+  return t;
+}
+function ctxLine(c){
+  const s = c.card.student, p = c.card.parent;
+  return `학원 상담. 학생 ${s.alias}(${s.grade}), 상황: ${(SCEN.find(x=>x.key===c.scen)||{}).title||""}${p?`, 학부모(${p.role}, ${p.style}) 동석`:""}. 학생 숨은 마음: ${s.hidden}`;
+}
+async function tagUtt(c, history, t, replyText){
+  const utter = t.text || "";
+  const hasReply = typeof replyText==="string" && replyText.trim();
+  const prompt = `상담 역할극의 한 장면입니다.
+${ctxLine(c)}
+학교급: ${LV[c.level]}
+직전 대화: ${history.slice(-6).map(x=> x.who==="me" ? `상담자: ${meLine(c,x)}` : `${speakerName(c,x.who)}: ${x.text}`).join(" / ") || "(대화 시작 전)"}
+상담자의 이번 발화: ${meLine(c,t)}
+상대의 바로 다음 반응: ${hasReply ? replyText : "(제공되지 않음)"}
+[연수 자료 — 입시 정보 대조용]
+${trunc(material(),4500)}
+
+[분류 기준 — 반말·존댓말은 상관없음]
+- E(반영·공감): 상대가 말한 내용·감정·처지를 헤아려 말해 줌. '속상하셨겠어요', '~했구나', '정리하면 ~라는 거네'. 조언이 아님.
+- Q(질문), S(요약: 지금까지 이야기를 정리), I(안내: 제도·정보·학원 운영 사실 전달 — 조언 아님)
+- A(조언): '~하세요/~해 봐/~하는 게 좋아' 같은 권유·해결책·훈계·'힘내' 같은 상투적 격려에만 씀. 공감 표현만 있으면 절대 A가 아님.
+- O: 인사·맞장구 등. 첫 인사와 안부는 O이며 감점 요인 아님.
+비언어 표현은 기법이 아니라 보조 신호입니다(분류에 넣지 말고 반응 판단에 참고).
+
+JSON 항목:
+- techniques: 등장한 기법 전부(E,Q,S,A,I,O)
+- reflection: E가 있으면 accurate|partial|off, 없으면 none
+- question: Q가 있으면 open_explore(경험·감정·생각을 더 들려 달라는 열린 질문)|open_other(사실 확인 위주 열린 질문)|closed|leading(추궁·유도), 없으면 none
+- advice: none|info|suggestion|directive
+- solution: 해결중심 질문이면 scaling(척도)|exception(예외: 잘됐던 때)|miracle(기적), 아니면 none
+- affirm: 노력·과정·전략을 구체적으로 인정하면 effort, 머리·재능을 칭찬하면 ability, 없으면 none
+- ethics: 합격·성적을 장담하면 overpromise, 불안을 부추기면(지금 안 하면 늦는다 등) fear, 수업·특강 등록을 권유하면 sales, 없으면 none
+- info: 상담자가 입시·제도 정보를 말했을 때 연수 자료와 맞으면 consistent, 어긋나면 inconsistent, 자료로 확인할 수 없으면 unverified, 정보를 말하지 않았으면 none
+- level_fit: 초등학생에게 너무 추상적인 말이면 too_abstract, 아니면 fits
+- pace: 아직 꺼내지 않은 민감한 부분을 갑자기 파고들면 too_fast, 아니면 fits
+- reaction: 상대의 다음 반응이 마음을 열면 opened, 분명히 닫으면 closed, 판단하기 어려우면 neutral, 반응이 없으면 unknown
+- reason: 상담자에게 주는 35자 이내 한 줄 피드백(쉬운 말, 분류 용어 금지)
+JSON으로만: {"techniques":["E"],"reflection":"accurate","question":"none","advice":"none","solution":"none","affirm":"none","ethics":"none","info":"none","level_fit":"fits","pace":"fits","reaction":"neutral","reason":"..."}`;
+  for(let i=0;i<2;i++){
+    try{
+      const r = await askJson(prompt, {modelTier:"quick"});
+      if(!r || typeof r!=="object") throw {code:"invalid_json"};
+      let tags = normTags(r.techniques!==undefined ? r.techniques : r.tags);
+      let advice = pick(r.advice, ["none","info","suggestion","directive"], tags.includes("A")?"suggestion":(tags.includes("I")?"info":"none"));
+      if((advice==="suggestion"||advice==="directive") && !ADVICE_RE.test(utter.replace(/안녕하세요|안녕하십니까/g,""))) advice = "none";
+      let ethics = pick(r.ethics, ["none","overpromise","fear","sales"], "none");
+      if(ethics!=="none" && !ETH_RE.test(utter)) ethics = "none";
+      if(ethics==="none" && STRONG_RE.test(utter)) ethics = "overpromise";
+      tags = tags.filter(k=>k!=="A" && k!=="I");
+      if(advice==="info") tags.push("I");
+      if(advice==="suggestion"||advice==="directive") tags.push("A");
+      if(tags.length>1) tags = tags.filter(k=>k!=="O");
+      if(!tags.length) tags = ["O"];
+      const f = {
+        tags, advice, ethics,
+        reflection: pick(r.reflection, ["accurate","partial","off","none"], tags.includes("E")?"accurate":"none"),
+        question: pick(r.question, ["open_explore","open_other","closed","leading","none"], tags.includes("Q")?"open_other":"none"),
+        solution: pick(r.solution, ["scaling","exception","miracle","none"], "none"),
+        affirm: pick(r.affirm, ["effort","ability","none"], "none"),
+        info: pick(r.info, ["consistent","inconsistent","unverified","none"], "none"),
+        level_fit: r.level_fit==="too_abstract" ? "too_abstract" : "fits",
+        pace: r.pace==="too_fast" ? "too_fast" : "fits",
+        reaction: hasReply ? pick(r.reaction, ["opened","closed","neutral"], "neutral") : "unknown"
+      };
+      if(!tags.includes("Q")) f.question = "none";
+      if(!tags.includes("E")) f.reflection = "none";
+      let d = scoreOf(f, c.level), why = "";
+      const opening = !history.some(x=>x.who==="me");
+      if(f.advice==="none" && f.question!=="leading" && f.ethics==="none" && (opening || (GREET_RE.test(utter) && utter.length<=70))){
+        const floor = (opening && GREET_RE.test(utter)) ? 2 : 0;
+        if(d<floor){ d = floor; why = "관계를 여는 자연스러운 인사예요."; }
+      }
+      if(f.ethics!=="none") why = {overpromise:"결과를 장담하는 말은 신뢰를 잃게 할 수 있어요.", fear:"불안을 키우는 말은 상대를 위축시켜요.", sales:"등록 권유가 앞서면 상담이 영업처럼 느껴져요."}[f.ethics];
+      return {tags, delta:d, quality: d>=3?"good":(d<=-2?"bad":"neutral"), reason: why || cleanReason(r.reason, d), f};
+    }catch(e){ if(e && NO_RETRY.includes(e.code)) throw e; }
+  }
+  return {tags:["O"], delta:0, quality:"neutral", reason:"분류하지 못해 점수에 반영하지 않았어요.", failed:true, f:null};
+}
+
+/* ---------------- 전문가라면? 카드 ---------------- */
+async function expertCards(c, turns){
+  const recent = turns.slice(-8).map(x=> x.who==="me" ? `상담자: ${meLine(c,x)}` : `${speakerName(c,x.who)}: ${x.text}`).join("\n");
+  const parentMode = c.mode==="parent";
+  const gen = async (extra)=>{
+    const prompt = `${ctxLine(c)}
+학교급: ${LV[c.level]}
+최근 대화:
+${recent || "(아직 대화 시작 전 — 상담을 여는 첫 말이 필요함)"}
+
+이 상황에서 숙련된 상담 전문가라면 상담자가 지금 할 수 있는 말 후보 3개를 서로 다른 접근으로 만드세요.
+- 후보1: 반영·공감 중심(로저스 인간중심, 아이비 감정 반영)
+- 후보2: ${turns.length ? "동기강화상담(인정·반영·열린 질문) 또는 해결중심 질문(척도·예외)" : "부담 없이 관계를 여는 따뜻한 인사 + 가벼운 열린 질문"}
+- 후보3: ${parentMode ? "학생과 학부모를 고르게 존중하며 한쪽 편에 서지 않는 말(보웬 삼각관계 벗어나기, 고든 나-전달법), 또는 학생의 목소리를 끌어내는 말" : (c.level==="초" ? "초등학생 눈높이의 구체적인 탐색 질문(갓프레드슨: 꿈을 일찍 좁히지 않기)" : "흥미·강점·가치를 넓게 탐색하는 열린 질문(홀랜드·사비카스·크롬볼츠)")}
+${SAY_RULES}
+${parentMode ? "to에는 누구에게 하는 말인지 student|parent|both를 적습니다." : "to는 student."}
+JSON 배열로만: [{"approach":"접근 이름 10자 안팎","theory":"학자 · 이론","text":"상담자가 할 말","why":"왜 이 말이 도움이 되는지 쉬운 말 한 줄","to":"student|parent|both"}]${extra}`;
+    const arr = await askJson(prompt, {modelTier:"quick", cache:false});
+    return (Array.isArray(arr)?arr:[]).map(x=>({approach:String(x.approach||"").trim(), theory:String(x.theory||"").trim(), text:String(x.text||"").trim(), why:String(x.why||"").trim(), to:["student","parent","both"].includes(x.to)?x.to:(parentMode?"both":"student")})).filter(x=>x.text).slice(0,3);
+  };
+  for(let round=0; round<2; round++){
+    const cands = await gen(round ? "\n(앞선 후보가 점검을 통과하지 못했습니다. 더 짧게, 상대가 실제로 한 말만 정확히 짚으세요.)" : "");
+    if(!turns.length) return cands;
+    const scored = await Promise.all(cands.map(async x=>{
+      try{ return {x, t: await tagUtt(c, turns, {who:"me", text:x.text, nv:[], to:x.to}, "")}; }catch(e){ return {x, t:{failed:true}}; }
+    }));
+    const ok = scored.filter(z=>!z.t.failed && !z.t.tags.includes("A") && z.t.f && z.t.f.ethics==="none" && z.t.delta>=3)
+                     .map(z=>Object.assign(z.x,{delta:z.t.delta}));
+    if(ok.length) return ok;
+  }
+  return [];
+}
+
+/* ---------------- 통계(앱이 직접 계산) ---------------- */
+const mine = turns => turns.filter(t=>t.who==="me");
+function series(turns){ let s = 50; return mine(turns).map(t=>{ const d = (t.tag && !t.tag.failed) ? clamp(t.tag.delta,-12,12) : 0; s = clamp(s+d,0,100); return s; }); }
+function rapNow(turns){ const a = series(turns); return a.length ? a[a.length-1] : 50; }
+const band = v => v>=70 ? "high" : (v>=40 ? "mid" : "low");
+const bandColor = v => `var(--r-${band(v)})`;
+const bandLabel = v => v>=70 ? "높음" : (v>=40 ? "중간" : "낮음");
+const fmtD = d => d>0 ? "+"+d : (d<0 ? "−"+Math.abs(d) : "±0");
+const dCls = d => d>0 ? "up" : (d<0 ? "dn" : "");
+function tagLabel(tag){ if(!tag) return "기타"; if(tag.failed) return "분류 실패"; const t = tag.tags.filter(k=>k!=="O"); return (t.length?t:["O"]).map(k=>TECH[k]).join("+"); }
+function stats(c, turns){
+  const rows = []; let lastOther = "";
+  turns.forEach((t,i)=>{
+    if(t.who!=="me"){ lastOther = `${speakerName(c,t.who)}: ${t.text}`; return; }
+    const tg = t.tag;
+    rows.push({n:rows.length+1, idx:i, text:t.text||"(비언어 표현만)", sec:t.sec||0, firstKey:(t.firstKey===undefined?t.sec:t.firstKey)||0,
+      label:tagLabel(tg), tags:tg?tg.tags:["O"], delta:(tg&&!tg.failed)?clamp(tg.delta,-12,12):0, reason:tg?tg.reason:"",
+      quality:tg?tg.quality:"neutral", failed:!!(tg&&tg.failed), f:tg?tg.f:null, prev:lastOther, src:t.src||"self", to:t.to||"both"});
+  });
+  const secs = rows.map(r=>r.sec);
+  const avg = secs.length ? Math.round(secs.reduce((a,b)=>a+b,0)/secs.length) : 0;
+  const maxSec = secs.length ? Math.max.apply(null,secs) : 0;
+  const longT = Math.max(15, Math.round(avg*1.5));
+  rows.forEach(r=>{ r.long = r.sec>=longT; });
+  const cnt = {E:0,Q:0,S:0,A:0,I:0,SF:0,AF:0,ETH:0,INFO_BAD:0};
+  rows.forEach(r=>{
+    if(r.failed) return;
+    r.tags.forEach(k=>{ if(cnt[k]!==undefined) cnt[k]++; });
+    if(r.f){ if(r.f.solution!=="none") cnt.SF++; if(r.f.affirm==="effort") cnt.AF++; if(r.f.ethics!=="none") cnt.ETH++; if(r.f.info==="inconsistent") cnt.INFO_BAD++; }
+  });
+  const src = {self:0, card:0, edit:0};
+  rows.forEach(r=>{ if(r.src==="card") src.card++; else if(r.src==="card-edit") src.edit++; else src.self++; });
+  const ser = series(turns);
+  let bal = null;
+  if(c.mode==="parent"){
+    const to = {student:0,parent:0,both:0}; rows.forEach(r=>{ to[r.to] = (to[r.to]||0)+1; });
+    const sl = turns.filter(t=>t.who==="student").reduce((a,t)=>a+t.text.length,0);
+    const pl = turns.filter(t=>t.who==="parent").reduce((a,t)=>a+t.text.length,0);
+    bal = {to, studentShare: (sl+pl) ? Math.round(sl/(sl+pl)*100) : 0};
+  }
+  const otherLens = turns.filter(t=>t.who!=="me").map(t=>t.text.length);
+  return {rows, avg, maxSec, longT, avgFirst: rows.length?Math.round(rows.reduce((a,r)=>a+r.firstKey,0)/rows.length):0,
+    cnt, src, series:ser, final: ser.length?ser[ser.length-1]:50, bal,
+    otherAvg: otherLens.length?Math.round(otherLens.reduce((a,b)=>a+b,0)/otherLens.length):0};
+}
+function normPct(obj, fb){
+  const ks = Object.keys(SATIR);
+  let v = ks.map(k=>Math.max(0, Number(obj&&obj[k])||0)), sum = v.reduce((a,b)=>a+b,0);
+  if(sum<=0){ v = ks.map(k=>k===fb?100:0); sum = 100; }
+  const raw = v.map(x=>x/sum*100), fl = raw.map(Math.floor);
+  let rem = 100 - fl.reduce((a,b)=>a+b,0);
+  raw.map((x,i)=>({i,f:x-Math.floor(x)})).sort((a,b)=>b.f-a.f).forEach(o=>{ if(rem>0){ fl[o.i]++; rem--; } });
+  const out = {}; ks.forEach((k,i)=>{ out[k]=fl[i]; }); return out;
+}
+
+/* ---------------- 상담 종합 분석(한 번의 호출) ---------------- */
+function statLine(st){
+  const c = st.cnt;
+  return `최종 관계형성 ${st.final}점, 반영 ${c.E}·질문 ${c.Q}·요약 ${c.S}·조언 ${c.A}·안내 ${c.I}·해결중심 질문 ${c.SF}·노력 인정 ${c.AF}·학원 윤리 주의 ${c.ETH}·연수 자료와 어긋난 정보 ${c.INFO_BAD}회, 전문가 카드 그대로 ${st.src.card}·고쳐서 ${st.src.edit}·직접 ${st.src.self}회, 발화 전 평균 고민 ${st.avg}초(최대 ${st.maxSec}초)${st.bal?`, 학생에게 ${st.bal.to.student}·학부모에게 ${st.bal.to.parent}·두 분께 ${st.bal.to.both}회, 상대 발언 중 학생 비율 ${st.bal.studentShare}%`:""}`;
+}
+async function analyze(c, stage){
+  const d = c.st[stage], st = stats(c, d.turns);
+  const prev = stage==="post" ? c.st.pre.result : null;
+  const rows = st.rows;
+  const lines = d.turns.map((t,i)=>{
+    if(t.who!=="me") return `${speakerName(c,t.who)}: ${t.text}`;
+    const r = rows.find(x=>x.idx===i);
+    return `#${r.n} 상담자: ${meLine(c,t)} [${r.label}, 라포 ${fmtD(r.delta)}, 고민 ${r.sec}초${r.long?" ★긴 고민":""}${r.f&&r.f.ethics!=="none"?", 윤리 주의":""}${r.src!=="self"?", 전문가 카드 참고":""}]`;
+  }).join("\n");
+  const best = rows.filter(r=>!r.failed).slice().sort((a,b)=>b.delta-a.delta||a.n-b.n).slice(0,3);
+  const worst = rows.slice().sort((a,b)=>a.delta-b.delta||b.sec-a.sec).slice(0,3);
+  const fr = r => `#${r.n} "${trunc(r.text,70)}" (${r.label}, 라포 ${fmtD(r.delta)}, 직전: "${trunc(r.prev,50)}")`;
+  const p = c.card.parent;
+  let cmp = "", cmpSchema = "";
+  if(prev){
+    cmp = `\n[사전 상담 결과] 유형 ${prev.satir_type}, ${statLine(prev.stats)}\n[이번(사후) 수치] ${statLine(st)}\n사전과 사후를 비교해 달라진 점을 수치와 실제 발화를 근거로 짚으세요. 전문가 카드를 덜 참고하고 직접 말한 것이 늘었다면 그것도 성장입니다. 반드시 초 단위 고민 시간 변화를 한 가지 이상 포함하세요.`;
+    cmpSchema = `,
+ "growth_note":"사전 대비 성장 피드백 3~4문장",
+ "same_type_note":"사전·사후 유형이 같을 때만 같은 유형 안에서 달라진 결 1~2문장, 다르면 빈 문자열",
+ "changes":[{"title":"변화 제목 15자 안팎","detail":"수치·발화 근거 1~2문장"} 2~3개],
+ "message":"따뜻한 격려 4~5문장(초 단위 신중함 인정, 구체적 칭찬, 다음 걸음 응원)",
+ "to_congruent":[{"action":"일치형에 가까워지는 실천 1가지","why":"이 대화에서 필요한 근거 한 줄"} 2개]`;
+  }
+  const prompt = `당신은 학원 원장·강사의 상담 연습을 돕는 상담 교육 전문가입니다. 호칭: 상담자는 '원장님', 학생은 '${c.card.student.alias}'${p?`, 학부모는 '${p.role}'`:""}. 셋을 혼동하지 마세요.
+${ctxLine(c)}  학교급: ${LV[c.level]}
+
+[대화 전체] 대괄호는 앱이 계산한 기법·라포 변화·고민 시간입니다.
+${lines}
+
+[앱이 계산한 수치] ${statLine(st)}
+[좋았던 발화 후보]
+${best.map(fr).join("\n") || "없음"}
+[다시 말해볼 후보]
+${worst.map(fr).join("\n")}
+${cmp}
+
+[사티어 유형 단서 — 각 유형이 실제로 나타난 정도를 행동 근거로 %로 나누세요. 증거 없는 유형은 0~5%, 60% 넘으려면 분명한 근거]
+회유형: 비위 맞추기·사과·맞장구 위주, 자기 관점 없음 / 비난형: 지적·추궁·훈계·단정 / 초이성형: 정보·논리·해결책 위주로 감정 건너뜀 / 산만형: 화제 돌리기·가볍게 넘기기 / 일치형: 마음과 내용을 정확히 짚고 열린 질문으로 이어가며 안정적
+
+[이론 근거 작성 지침] theory_notes에는 이번 대화에서 실제로 관찰된 점을 다음 이론 중 맞는 것과 연결하세요: 로저스(공감·존중·진솔), 아이비(미세기술), 힐(탐색→통찰→실행), 동기강화상담(OARS·저항과 함께 구르기), 해결중심(척도·예외 질문), 에릭슨·마샤·엘킨드(청소년 발달·정체성), 바움린드·보웬·고든(양육 유형·삼각관계·나-전달법), 반두라·데시&라이언·드웩(효능감·자율성·성장 마인드셋), 홀랜드·사비카스·크롬볼츠(진로).
+improve의 suggestion은 그 발화 직전 상황에서 쓸 수 있는 한 문장입니다. ${SAY_RULES}
+모든 문장은 평가가 아니라 성찰을 돕는 따뜻한 존댓말로 씁니다. 기록에 없는 사실을 지어내지 않습니다.
+
+JSON으로만 답하세요:
+{"satir_type":"회유형|비난형|초이성형|산만형|일치형",
+ "satir_percent":{"회유형":0,"비난형":0,"초이성형":0,"산만형":0,"일치형":0},
+ "satir_reason":"1~2문장",
+ "scores":{"empathy":1~5,"explore":1~5,"motivate":1~5,"trust":1~5${p?',"balance":1~5':""}},
+ "rapport_note":"라포 흐름 1~2문장",
+ "good":[{"n":번호,"reason":"좋았던 이유","theory":"관련 학자·이론"} 최대 3개],
+ "improve":[{"n":번호,"suggestion":"다시 말해본다면 한 문장","theory":"관련 학자·이론"} 후보마다 1개],
+ "student_voice":"학생 시점의 솔직한 속마음 2~3문장",
+ ${p?'"parent_voice":"학부모 시점의 솔직한 속마음 2문장",':""}
+ "theory_notes":[{"theory":"학자·이론","note":"이번 대화에서 관찰된 점 1~2문장"} 3~4개],
+ "hesitation":{"headline":"고민 시간 패턴 한 문장","patterns":[{"turns":[번호],"finding":"몇 초 고민했는지 포함한 발견"} 최대 3개],"advice":["다음에 시도할 방향" 2개]}${cmpSchema}}`;
+  const res = await askJson(prompt, {modelTier:"default", cache:false});
+  if(!res || typeof res!=="object") throw {code:"invalid_json"};
+  res.scores = res.scores || {};
+  ["empathy","explore","motivate","trust","balance"].forEach(k=>{ if(k==="balance" && !p){ delete res.scores[k]; return; } res.scores[k] = Math.round(clamp(res.scores[k],1,5)); });
+  if(!SATIR[res.satir_type]) res.satir_type = "일치형";
+  res.satir_percent = normPct(res.satir_percent, res.satir_type);
+  res.satir_type = Object.keys(res.satir_percent).sort((a,b)=>res.satir_percent[b]-res.satir_percent[a] || (b===res.satir_type)-(a===res.satir_type))[0];
+  const byN = n => rows.find(r=>r.n===Number(n));
+  res.good = (Array.isArray(res.good)?res.good:[]).map(g=>{ const r = byN(g&&g.n); return r ? {quote:r.text, reason:String(g.reason||""), theory:String(g.theory||"")} : null; }).filter(Boolean).slice(0,3);
+  if(!res.good.length) res.good = best.filter(r=>r.delta>0).map(r=>({quote:r.text, reason:r.reason, theory:""}));
+  const imp = Array.isArray(res.improve) ? res.improve : [];
+  res.improve = await Promise.all(worst.map(async r=>{
+    const it = imp.find(x=>Number(x&&x.n)===r.n) || {};
+    let sug = String(it.suggestion||"").trim();
+    if(sug){
+      try{
+        const tg = await tagUtt(c, d.turns.slice(0,r.idx), {who:"me", text:sug, nv:[], to:r.to}, "");
+        if(tg.failed || tg.tags.includes("A") || (tg.f && tg.f.ethics!=="none") || tg.delta<3) sug = "";
+      }catch(e){ sug = ""; }
+    }
+    return {quote:r.text, suggestion:sug, theory:String(it.theory||""), reason:r.reason};
+  }));
+  res.theory_notes = (Array.isArray(res.theory_notes)?res.theory_notes:[]).map(x=>({theory:String(x.theory||""), note:String(x.note||"")})).filter(x=>x.note).slice(0,4);
+  const h = res.hesitation || {};
+  res.hesitation = {headline:String(h.headline||""), advice:(Array.isArray(h.advice)?h.advice:[]).map(String).slice(0,2),
+    patterns:(Array.isArray(h.patterns)?h.patterns:[]).map(x=>({turns:(Array.isArray(x.turns)?x.turns:[]).map(Number).filter(n=>n>=1&&n<=rows.length), finding:String(x.finding||"")})).filter(x=>x.finding).slice(0,3)};
+  if(prev){
+    res.changes = (Array.isArray(res.changes)?res.changes:[]).map(x=>({title:String(x.title||""), detail:String(x.detail||"")})).filter(x=>x.title&&x.detail).slice(0,3);
+    if(!res.changes.length) res.changes = fallbackChanges(prev.stats, st);
+    res.to_congruent = (Array.isArray(res.to_congruent)?res.to_congruent:[]).slice(0,2);
+    res.message = String(res.message||"") || "한 마디 한 마디를 고르며 멈추셨던 시간이 원장님의 신중함이었어요. 숫자보다 학생을 더 잘 만나고 싶은 마음이 먼저 보였습니다. 다음 상담에서도 편안하게 한 마디부터 시작해 보세요.";
+  }
+  res.stats = st;
+  return res;
+}
+function fallbackChanges(a, b){
+  const ch = [];
+  if(a.final!==b.final) ch.push({title:"관계형성 점수", detail:`최종 라포가 ${a.final}점에서 ${b.final}점으로 달라졌어요.`});
+  if(a.cnt.A!==b.cnt.A) ch.push({title:"조언 횟수", detail:`조언이 ${a.cnt.A}회에서 ${b.cnt.A}회로 달라졌어요.`});
+  if(a.cnt.E!==b.cnt.E) ch.push({title:"반영 횟수", detail:`반영이 ${a.cnt.E}회에서 ${b.cnt.E}회로 달라졌어요.`});
+  ch.push({title:"고민한 시간", detail:`발화 전 평균 고민이 ${a.avg}초에서 ${b.avg}초로 달라졌어요.`});
+  return ch.slice(0,3);
+}
+
+/* ---------------- 결과물 AI ---------------- */
+function latestTurns(c){ return c.st.post.turns.length ? c.st.post.turns : c.st.pre.turns; }
+async function makeLog(c){
+  const turns = latestTurns(c);
+  const prompt = `학원 원장이 방금 마친 상담을 일지로 정리합니다.
+${ctxLine(c)}
+[대화]
+${transcript(c, turns)}
+
+규칙: 학생 이름은 '학생 A', 학부모는 '학부모'로만 쓰고, 학교·연락처 등 개인을 알아볼 수 있는 정보는 쓰지 않습니다. 대화에 없는 사실은 지어내지 않습니다. 진단이나 평가가 아닌 관찰과 합의 중심으로 씁니다.
+JSON으로만: {"log":"상담 일지 3~5문장(상담 주제, 학생·학부모가 말한 핵심, 함께 정한 것)","checks":["다음 상담에서 확인할 점 3~4개, 각 한 문장"]}`;
+  const r = await askJson(prompt, {modelTier:"default", cache:false});
+  const log = String((r&&r.log)||"").trim();
+  const checks = (r&&Array.isArray(r.checks)?r.checks:[]).map(String).filter(Boolean).slice(0,4);
+  if(!log) throw {code:"invalid_json"};
+  return {log, checks};
+}
+async function makeRoadmap(c){
+  const s = c.card.student;
+  const pre = c.st.pre.turns, post = c.st.post.turns;
+  const prompt = `학원 상담 내용을 바탕으로 학생의 진로 로드맵 초안을 만듭니다. 학생 이름은 '학생'으로만 씁니다.
+학생: ${s.grade}, 흥미유형(추정) ${s.riasec||"미정"}, 진로 정체성 ${s.identity}, 강점 ${s.strengths.join(", ")}, 학습 상황 ${s.academic}
+[상담 대화]
+${transcript(c, post.length ? post : pre).slice(0,6000)}
+[연수 자료]
+${trunc(material(),4500)}
+
+규칙:
+- 사비카스의 진로적응성 4칸(관심: 미래를 생각하기, 통제: 스스로 결정하기, 호기심: 탐색하기, 자신감: 해낼 수 있다는 믿음)에 각각 실천 2개.
+- 학교급(${LV[c.level]})에 맞게. 초등은 흥미·경험 중심으로 하고 입시 준비는 비우거나 최소화(갓프레드슨: 꿈을 일찍 좁히지 않기).
+- admission(입시·진학 준비 포인트)은 연수 자료에 있는 내용만 source를 '연수 자료'로, 자료로 확인할 수 없으면 source를 '확인 필요'로 적습니다. 합격 가능성 예측은 쓰지 않습니다.
+- 대화에 근거가 약한 내용은 '함께 확인해 보기' 형태로 씁니다.
+JSON으로만:
+{"riasec":{"code":"예: AS","basis":"근거 한 줄"},
+ "identity":{"status":"성취|유예|유실|혼미","basis":"근거 한 줄"},
+ "adapt":{"concern":["",""],"control":["",""],"curiosity":["",""],"confidence":["",""]},
+ "terms":[{"when":"이번 학기|다음 학기|1년 안","actions":["",""]}],
+ "admission":[{"point":"","source":"연수 자료|확인 필요"}],
+ "next_topics":["다음 상담 주제 2~3개"],
+ "chance":"크롬볼츠 계획된 우연 관점의 한마디(호기심·인내·융통성·낙관성·위험 감수 중 하나를 살린 응원)"}`;
+  const r = await askJson(prompt, {modelTier:"default", cache:false});
+  if(!r || !r.adapt) throw {code:"invalid_json"};
+  const arr = v => (Array.isArray(v)?v:[]).map(String).filter(Boolean);
+  return {
+    riasec:{code:String((r.riasec&&r.riasec.code)||s.riasec||""), basis:String((r.riasec&&r.riasec.basis)||"")},
+    identity:{status:String((r.identity&&r.identity.status)||s.identity), basis:String((r.identity&&r.identity.basis)||"")},
+    adapt:{concern:arr(r.adapt.concern), control:arr(r.adapt.control), curiosity:arr(r.adapt.curiosity), confidence:arr(r.adapt.confidence)},
+    terms:(Array.isArray(r.terms)?r.terms:[]).map(x=>({when:String(x.when||""), actions:arr(x.actions)})).filter(x=>x.when).slice(0,3),
+    admission:(Array.isArray(r.admission)?r.admission:[]).map(x=>({point:String(x.point||""), source:x.source==="연수 자료"?"연수 자료":"확인 필요"})).filter(x=>x.point).slice(0,4),
+    next_topics:arr(r.next_topics).slice(0,3), chance:String(r.chance||"")
+  };
+}
+async function makeCheer(c){
+  const r1 = c.st.pre.result, r3 = c.st.post.result;
+  const quotes = (r3.good||[]).concat(r1.good||[]).slice(0,3).map(u=>`"${u.quote}"`).join(", ") || "(없음)";
+  const prompt = `학원 원장님이 가상 학생${c.card.parent?"·학부모":""}과 상담 연습을 마쳤습니다. 응원의 메시지를 한 문단(4~6문장)으로 쓰세요.
+사전: ${r1.satir_type}, ${statLine(r1.stats)}
+사후: ${r3.satir_type}, ${statLine(r3.stats)}
+눈에 띈 발화: ${quotes}
+규칙: '원장님'이라고 부르고 따뜻한 존댓말. 사후 반영 횟수를 한 번 짚고 관찰된 강점 1~2가지를 구체적으로. 마지막은 원장님다운 진솔함이 학생과 학부모에게 전해질 것이라는 믿음. 조언·숙제·과장·이모지·마크다운 금지. 본문만 출력.`;
+  return (await askText(prompt, {modelTier:"default", cache:false})).replace(/\*\*/g,"").trim();
+}
+function cheerFallback(c){
+  const e = c.st.post.result.stats.cnt.E;
+  return `이번 연습에서 원장님은 학생의 마음을 먼저 헤아리는 반영을 ${e}번 건네셨어요. 말솜씨보다 상대를 이해해 보려는 진솔한 마음이 말 사이사이에 묻어났습니다. 학생과 학부모는 완벽한 문장보다 그런 진심을 먼저 알아봅니다. 지금의 원장님다운 방식 그대로, 충분히 든든한 어른이 되어 주실 거예요.`;
+}
+
+/* ---------------- 진행 상태 ---------------- */
+function prog(c){
+  if(!c) return {card:false, pre:false, post:false};
+  return {card:!!c.card, pre:!!c.st.pre.result, post:!!c.st.post.result};
+}
+function stepState(){
+  const c = cur(); const p = prog(c); const v = S.view;
+  const on = v==="card"||v==="new" ? 0 : v==="chat-pre"||v==="res-pre" ? 1 : v==="chat-practice" ? 2 : v==="chat-post"||v==="res-post" ? 3 : v==="out" ? 4 : -1;
+  return [
+    {lb:"준비", open:true, done:p.card},
+    {lb:"사전 상담", open:p.card, done:p.pre},
+    {lb:"연습", open:p.pre, done:!!(c && c.st.practice.turns.length)},
+    {lb:"사후 상담", open:p.pre, done:p.post},
+    {lb:"결과물", open:p.pre, done:false}
+  ].map((x,i)=>Object.assign(x,{on:i===on}));
+}
+function renderSteps(){
+  const el = document.getElementById("steps");
+  if(!cur() || ["home","theory","material","share","diag"].includes(S.view)){ el.innerHTML = ""; return; }
+  el.innerHTML = stepState().map((x,i)=>`<button class="step ${x.on?"on":""} ${x.done?"done":""}" ${x.open?"":"disabled"} onclick="A.step(${i})"><span class="dot">${x.done?"✓":i+1}</span><span class="lb">${esc(x.lb)}</span></button>`).join("");
+}
+
+/* ---------------- draw ---------------- */
+let lastView = null;
+function draw(){
+  renderSteps();
+  const v = S.view;
+  const map = {home:vHome, theory:vTheory, material:vMaterial, share:vShare, diag:vDiag, new:vNew, card:vCard, out:vOut};
+  let html;
+  if(v.startsWith("chat-")) html = vChat(v.slice(5));
+  else if(v.startsWith("res-")) html = vResult(v.slice(4));
+  else html = (map[v] || vHome)();
+  const app = document.getElementById("app");
+  app.innerHTML = html + footer();
+  const log = document.getElementById("chatlog"); if(log) log.scrollTop = log.scrollHeight;
+  addSaveButtons();
+  if(v!==lastView){ window.scrollTo({top:0}); U.nv = []; U.cardText = ""; U.err = ""; }
+  if(v.startsWith("chat-")){
+    const d = cur().st[v.slice(5)];
+    if(!U.busy && U.turnStart===null){ U.turnStart = Date.now(); U.firstKey = null; U.idleShown = false; }
+    const ta = document.getElementById("msg"); if(ta && !ta.disabled && v!==lastView){ try{ ta.focus({preventScroll:true}); }catch(e){} }
+    const rf = document.getElementById("rfill"); if(rf) requestAnimationFrame(()=>requestAnimationFrame(()=>{ rf.style.width = rf.dataset.to+"%"; }));
+    void d;
+  } else { U.turnStart = null; U.firstKey = null; }
+  lastView = v;
+}
+function footer(){
+  return `<footer class="cr">AI의 대화와 피드백은 참고 자료이며 정확하지 않을 수 있어요. 정답이 아니라 성찰의 도구로 써 주세요.<br>기록은 이 브라우저에만 저장됩니다. 실제 학생의 이름·학교·연락처는 입력하지 마세요.<br>상담 연습 흐름과 채점 방식은 「한 걸음 상담실」(오승석)을 참고해 학원 상담용으로 새로 만들었습니다.</footer>`;
+}
+
+/* ---------------- 홈 ---------------- */
+function vHome(){
+  const a = S.academy;
+  const cases = S.cases.slice().reverse();
+  return `
+  <section class="hero">
+    <div>
+      <h1>학생과 학부모,<br>미리 만나 보는 상담실</h1>
+      <p>우리 학원 학생의 성격과 상황을 적으면 AI가 학생·학부모 역할을 맡습니다. 사전 상담으로 평소 내 모습을 보고, 연습한 뒤, 사후 상담으로 달라진 점을 확인해요.</p>
+      <div class="row" style="margin-top:14px">
+        <button onclick="A.newCase()">새 상담 사례 만들기</button>
+        <button class="ghost" onclick="A.go('diag')">사용 전 확인</button>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="b p"><b>어머니</b> · 1년이나 다녔는데 왜 떨어진 거죠?</div>
+      <div class="b m">성적표 보시고 많이 놀라셨겠어요. 어떤 점이 제일 마음에 걸리셨어요?</div>
+      <div class="tag">반영 · 라포 +6</div>
+      <div class="b s"><b>학생</b> · …사실 반이 바뀌고 좀 힘들었어요.</div>
+    </div>
+  </section>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">상담 사례</h2>
+      <button class="pri sm" onclick="A.newCase()">+ 새 사례</button>
+    </div>
+    ${cases.length ? `<div class="grid2" style="margin-top:12px">${cases.map(c=>{
+      const p = prog(c), s = c.card ? c.card.student : null;
+      const stage = p.post ? "결과물 확인" : p.pre ? "연습·사후 상담" : p.card ? "사전 상담" : "학생 카드 만들기";
+      return `<div class="case">
+        <div class="t">${esc(c.title)}</div>
+        <div class="row tiny">${s?`<span class="chip">${esc(s.alias)} · ${esc(s.grade)}</span>`:""}<span class="chip">${esc(LV[c.level])}</span><span class="chip">${c.mode==="parent"?"학부모 동석":"학생 단독"}</span></div>
+        <div class="tiny muted">다음 단계: ${esc(stage)}</div>
+        <div class="row"><button class="sm pri" onclick="A.open('${c.id}')">이어서 하기</button><button class="sm ghost" onclick="A.delCase('${c.id}',this)">${U.delArm===c.id?"한 번 더 누르면 삭제":"삭제"}</button></div>
+      </div>`;}).join("")}</div>` : `<p class="muted small" style="margin-top:8px">아직 사례가 없어요. 예시 시나리오 4가지 중 하나를 골라 바로 시작할 수 있어요.</p>`}
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>우리 학원 설정</h3>
+      <div class="field"><label for="ac-type">학원 유형</label>
+        <select id="ac-type" onchange="A.setAc('type',this.value)">${["종합학원","단과학원","입시컨설팅","공부방·교습소","기타"].map(x=>`<option ${a.type===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field"><label for="ac-lv">주력 학교급</label><input id="ac-lv" value="${esc(a.levels)}" placeholder="예: 중·고등" oninput="A.setAc('levels',this.value)"></div>
+      <div class="field"><label for="ac-sb">주요 과목</label><input id="ac-sb" value="${esc(a.subjects)}" placeholder="예: 수학, 영어" oninput="A.setAc('subjects',this.value)"></div>
+    </div>
+    <div class="card">
+      <h3>도구</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="A.go('theory')">미니 이론 카드 10장</button>
+        <button onclick="A.go('material')">연수 자료(입시 정보) ${S.material!==null&&S.material!==undefined?"· 수정됨":""}</button>
+        <button onclick="A.go('share')">설정 코드로 강사와 공유</button>
+        <button class="ghost" onclick="A.go('diag')">사용 전 확인</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 사용 전 확인 ---------------- */
+function vDiag(){
+  return `<div class="card">
+    <h2>사용 전 확인</h2>
+    <p class="small muted">이 앱은 각자 만든 <b>사본</b>에서 AI가 작동합니다. 아래 순서대로 해 주세요.</p>
+    <ol class="small" style="padding-left:20px">
+      <li>카카오톡·네이버 앱 안이 아니라 <b>크롬 또는 사파리</b>에서 엽니다.</li>
+      <li><b>claude.ai에 로그인</b>합니다(무료 계정도 가능).</li>
+      <li>화면 위의 <b>복제(Duplicate)</b>를 눌러 내 계정에 사본을 만듭니다. 원본 링크로 보는 상태에서는 AI가 작동하지 않아요.</li>
+      <li>사본에서 아래 ‘AI 연결 시험’을 누르면 뜨는 <b>사용 동의</b>를 허용합니다.</li>
+    </ol>
+    <div class="note">사본을 만들면 원장님이 입력한 기록은 따라가지 않아요. 기록은 각자 브라우저에 저장됩니다. 강사님께 설정을 넘기려면 <button class="link" onclick="A.go('share')">설정 코드</button>를 쓰세요.</div>
+    <div class="row" style="margin-top:12px"><button class="pri" onclick="A.testAI()">AI 연결 시험</button><button class="ghost" onclick="A.home()">처음 화면</button></div>
+    <div id="diag-out" class="small" style="margin-top:10px"></div>
+  </div>`;
+}
+
+/* ---------------- 이론 카드 ---------------- */
+function vTheory(){
+  return `<div class="card">
+    <h2>미니 이론 카드</h2>
+    <p class="small muted">상담 전에 한 번씩 훑어보세요. 결과 화면의 ‘이론 근거’도 이 카드의 이론을 따릅니다.</p>
+  </div>
+  <div class="grid2">${THEORY.map((x,i)=>`<div class="tcard"><div class="who">${i+1}. ${esc(x.who)}</div><h3 style="margin-top:4px">${esc(x.t)}</h3><p class="small">${esc(x.idea)}</p><div class="ex"><span class="tiny muted">학원 상담에서는</span><br>${esc(x.ex)}</div></div>`).join("")}</div>
+  <div class="row" style="margin-top:16px"><button onclick="A.back()">돌아가기</button></div>`;
+}
+
+/* ---------------- 연수 자료 ---------------- */
+function vMaterial(){
+  const changed = S.material!==null && S.material!==undefined;
+  return `<div class="card">
+    <h2>연수 자료(입시·진로 정보)</h2>
+    <p class="small muted">AI 학생·학부모와 피드백은 입시 정보를 <b>이 자료 안에서만</b> 사실로 다룹니다. 원장님이 말한 입시 정보도 이 자료와 대조해요. 연수 강사가 넣은 자료를 지역·학교 상황에 맞게 보충해 주세요.</p>
+    <textarea id="mat" style="min-height:300px" oninput="A.setMat(this.value)">${esc(material())}</textarea>
+    <div class="row" style="margin-top:10px">
+      <button onclick="A.back()">저장하고 돌아가기</button>
+      ${changed ? `<button class="ghost" onclick="A.resetMat(this)">연수 강사 자료로 되돌리기</button>` : `<span class="chip">연수 강사 기본 자료</span>`}
+    </div>
+    <p class="tiny muted">입력하는 즉시 이 브라우저에 저장됩니다. 길이는 앞부분 약 4,500자까지 AI에 전달돼요.</p>
+  </div>`;
+}
+
+/* ---------------- 설정 코드 ---------------- */
+function exportCode(withCases){
+  const data = {v:1, academy:S.academy, material:S.material, cases: withCases ? S.cases.filter(c=>c.card).map(c=>({title:c.title, scen:c.scen, mode:c.mode, level:c.level, raw:c.raw, card:c.card})) : []};
+  return "JH1:" + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+function vShare(){
+  return `<div class="card">
+    <h2>설정 코드로 강사와 공유</h2>
+    <p class="small muted">사본에는 기록이 따라가지 않아요. 원장님 설정을 코드 한 줄로 복사해 소속 강사에게 보내면, 강사가 자기 사본에 붙여 넣어 같은 조건으로 연습할 수 있어요. 상담 대화 기록은 코드에 들어가지 않습니다.</p>
+    <label><input type="checkbox" id="exp-cases" style="width:auto" checked onchange="document.getElementById('exp').value=A.code(this.checked)"> 학생·학부모 카드도 함께 넣기</label>
+    <textarea id="exp" readonly style="min-height:110px;font-size:13px">${esc(exportCode(true))}</textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" onclick="A.copyEl('exp',this)">코드 복사</button></div>
+    <hr>
+    <h3>받은 코드 가져오기</h3>
+    <textarea id="imp" placeholder="JH1: 로 시작하는 코드를 붙여 넣으세요" style="min-height:90px;font-size:13px"></textarea>
+    <div class="row" style="margin-top:8px"><button onclick="A.importCode()">가져오기</button><button class="ghost" onclick="A.home()">처음 화면</button></div>
+    <p id="imp-out" class="small"></p>
+  </div>`;
+}
+
+/* ---------------- 새 사례 ---------------- */
+let NEW = {scen:"grade", level:"중", mode:"parent", raw:SCEN[0].sample, title:""};
+function vNew(){
+  const sc = SCEN.find(x=>x.key===NEW.scen);
+  return `<div class="card">
+    <h2>새 상담 사례</h2>
+    <p class="small muted">상황을 고르고, 학생(과 학부모)의 성격·캐릭터를 자유롭게 적어 주세요. 예시 문장은 고쳐 써도 됩니다.</p>
+    <div class="grid2" style="margin-top:10px">${SCEN.map(x=>`<button class="scn ${x.key===NEW.scen?"sel":""}" onclick="A.pickScen('${x.key}')"><b>${esc(x.title)}</b><span>${esc(x.desc)}</span></button>`).join("")}</div>
+    <div class="note" style="margin-top:12px"><b>연습 포인트</b> · ${esc(sc.focus)}</div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div class="field" style="flex:1"><label for="nw-lv">학교급</label><select id="nw-lv" onchange="A.setNew('level',this.value)">${Object.keys(LV).map(k=>`<option value="${k}" ${NEW.level===k?"selected":""}>${LV[k]}</option>`).join("")}</select></div>
+      <div class="field" style="flex:1"><label for="nw-md">상담 형태</label><select id="nw-md" onchange="A.setNew('mode',this.value)"><option value="solo" ${NEW.mode==="solo"?"selected":""}>학생 단독</option><option value="parent" ${NEW.mode==="parent"?"selected":""}>학부모 동석</option></select></div>
+    </div>
+    <div class="field"><label for="nw-raw">학생${NEW.mode==="parent"?"·학부모":""}의 성격·캐릭터·상황</label>
+      <textarea id="nw-raw" style="min-height:170px" placeholder="학년, 성격, 성적·학습 상황, 진로 희망, 겉으로 보이는 모습, 속으로 하는 고민${NEW.mode==="parent"?", 학부모의 성향과 바라는 것":""}을 메모하듯 적어 주세요." oninput="A.setNew('raw',this.value)">${esc(NEW.raw)}</textarea>
+      ${NEW.scen!=="custom" && NEW.raw===sc.sample ? `<p class="tiny muted">예시 사례입니다. 우리 학원 상황에 맞게 고쳐 써도 좋아요.</p>` : ""}
+    </div>
+    <div class="warn"><b>개인정보 주의</b> · 실제 이름·학교·연락처는 쓰지 마세요. 적더라도 카드를 만들 때 자동으로 가려 드려요.</div>
+    <div class="row" style="margin-top:12px"><button class="pri" onclick="A.makeCard()" ${U.making?"disabled":""}>${U.making?"학생 카드를 만드는 중…":"AI로 학생 카드 만들기"}</button><button class="ghost" onclick="A.home()">취소</button></div>
+    <p class="err">${esc(U.err)}</p>
+  </div>`;
+}
+
+/* ---------------- 카드 편집 ---------------- */
+function inp(path, val, ph){ return `<input value="${esc(val)}" placeholder="${esc(ph||"")}" oninput="A.setCard('${path}',this.value)">`; }
+function area(path, val){ return `<textarea style="min-height:64px" oninput="A.setCard('${path}',this.value)">${esc(val)}</textarea>`; }
+function vCard(){
+  const c = cur(); if(!c || !c.card) return vHome();
+  const s = c.card.student, p = c.card.parent;
+  return `<div class="card">
+    <h2>${esc(c.title)}</h2>
+    <p class="small muted">AI가 정리한 카드예요. 이론 설정(정체성 지위·흥미 유형${p?"·양육 유형":""})은 AI가 추정했으니, 연습 목적에 맞게 고쳐 주세요. 숨은 마음은 상담 중 학생이 처음부터 말하지 않습니다.</p>
+    ${(c.masked||[]).length ? `<div class="warn" style="margin-top:8px"><b>자동으로 가린 정보</b> · ${c.masked.map(x=>"‘"+esc(x)+"’").join(", ")}</div>` : ""}
+  </div>
+  <div class="card">
+    <div class="persona"><div class="ava s">${esc(s.alias[0]||"학")}</div><div style="flex:1">
+      <div class="row">
+        <div class="field" style="flex:1"><label>가명</label>${inp("student.alias", s.alias)}</div>
+        <div class="field" style="flex:1"><label>학년</label>${inp("student.grade", s.grade)}</div>
+        <div class="field" style="flex:1"><label>성별</label><select onchange="A.setCard('student.gender',this.value)"><option value="여" ${s.gender==="여"?"selected":""}>여</option><option value="남" ${s.gender==="남"?"selected":""}>남</option></select></div>
+      </div>
+    </div></div>
+    <div class="field"><label>겉으로 보이는 모습 (줄마다 하나)</label><textarea style="min-height:64px" oninput="A.setCardList('student.surface',this.value)">${esc(s.surface.join("\n"))}</textarea></div>
+    <div class="field"><label>학습 상황</label>${inp("student.academic", s.academic)}</div>
+    <div class="field"><label>강점 (쉼표로 구분)</label><input value="${esc(s.strengths.join(", "))}" oninput="A.setCardList('student.strengths',this.value,',')"></div>
+    <div class="field"><label>숨은 마음</label>${area("student.hidden", s.hidden)}</div>
+    <div class="field"><label>말투</label>${inp("student.voice", s.voice)}</div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>진로 정체성 (마샤)</label><select onchange="A.setCard('student.identity',this.value)">${Object.keys(IDENT).map(k=>`<option ${s.identity===k?"selected":""}>${k}</option>`).join("")}</select><p class="tiny muted">${esc(IDENT[s.identity])}</p></div>
+      <div class="field" style="flex:1"><label>흥미 유형 (홀랜드 RIASEC)</label>${inp("student.riasec", s.riasec, "예: AS")}<p class="tiny muted">R 현실 · I 탐구 · A 예술 · S 사회 · E 진취 · C 관습</p></div>
+    </div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>마음을 여는 때</label>${inp("student.open_when", s.open_when)}</div>
+      <div class="field" style="flex:1"><label>마음을 닫는 때</label>${inp("student.close_when", s.close_when)}</div>
+    </div>
+  </div>
+  ${p ? `<div class="card">
+    <div class="persona"><div class="ava p">${esc(p.role[0])}</div><div style="flex:1"><h3 style="margin:8px 0 0">학부모</h3></div></div>
+    <div class="row" style="margin-top:10px">
+      <div class="field" style="flex:1"><label>관계</label><select onchange="A.setCard('parent.role',this.value)">${["어머니","아버지"].map(x=>`<option ${p.role===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field" style="flex:1"><label>양육 유형 (바움린드)</label><select onchange="A.setCard('parent.style',this.value)">${Object.keys(STYLE).map(k=>`<option ${p.style===k?"selected":""}>${k}</option>`).join("")}</select><p class="tiny muted">${esc(STYLE[p.style])}</p></div>
+    </div>
+    <div class="field"><label>겉으로 보이는 모습 (줄마다 하나)</label><textarea style="min-height:56px" oninput="A.setCardList('parent.surface',this.value)">${esc(p.surface.join("\n"))}</textarea></div>
+    <div class="field"><label>학원·아이에게 바라는 것</label>${inp("parent.wish", p.wish)}</div>
+    <div class="field"><label>속마음</label>${area("parent.hidden", p.hidden)}</div>
+    <div class="field"><label>말투</label>${inp("parent.voice", p.voice)}</div>
+  </div>` : ""}
+  <div class="card">
+    <div class="row"><button class="pri" onclick="A.goStage('pre')">사전 상담 시작</button><button class="ghost" onclick="A.remake(this)">원래 글로 카드 다시 만들기</button></div>
+    <p class="tiny muted">사전 상담에서는 점수를 숨기고 평소 모습을 봅니다. 상담을 마치면 결과를 보여 드려요.</p>
+    <p class="err">${esc(U.err)}</p>
+  </div>`;
+}
+
+/* ---------------- 상담 화면 ---------------- */
+function personaBox(c){
+  const s = c.card.student, p = c.card.parent;
+  return `<div class="card"><div class="grid2">
+    <div class="persona"><div class="ava s">${esc(s.alias[0]||"학")}</div><div><b>${esc(s.alias)}</b> · ${esc(s.grade)} ${s.gender==="남"?"남학생":"여학생"}<ul>${s.surface.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
+    ${p ? `<div class="persona"><div class="ava p">${esc(p.role[0])}</div><div><b>${esc(p.role)}</b><ul>${p.surface.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>` : ""}
+  </div></div>`;
+}
+function rapBar(turns){
+  const ser = series(turns), now = ser.length ? ser[ser.length-1] : 50, prev = ser.length>1 ? ser[ser.length-2] : 50;
+  const m = mine(turns), last = m[m.length-1];
+  let sub = "첫 말을 보내면 점수가 움직여요 (시작 50점)";
+  if(last && last.tag){ sub = last.tag.failed ? "분류하지 못해 이번 말은 점수에 반영하지 않았어요" : `<span class="dl ${dCls(last.tag.delta)}">${fmtD(last.tag.delta)}</span> ${esc(tagLabel(last.tag))} · ${esc(last.tag.reason)}`; }
+  else if(last && U.busy) sub = "반응을 분석하는 중…";
+  return `<div class="rap"><b class="small">관계형성</b><div class="rbar"><span class="rtick" style="left:40%"></span><span class="rtick" style="left:70%"></span><div class="rfill" id="rfill" data-to="${now}" style="width:${prev}%;background:${bandColor(now)}"></div></div><span class="rnum" style="color:${bandColor(now)}">${now}</span></div><div class="rsub">${sub}</div>`;
+}
+function bubbles(c, turns, live){
+  return turns.map((t,i)=>{
+    if(t.who!=="me") return `<div class="bub ${t.who==="parent"?"p":"s"}"><span class="who">${esc(t.who==="parent" ? c.card.parent.role : c.card.student.alias)}</span>${esc(t.text)}</div>`;
+    const nv = (t.nv&&t.nv.length) ? `<div class="nv">(${esc(t.nv.join(" · "))})</div>` : "";
+    const to = c.mode==="parent" ? `<span class="who">${esc(TO_LABEL[t.to||"both"])}</span>` : "";
+    let tg = "";
+    if(live){
+      if(t.tag){
+        if(t.tag.failed) tg = `<div class="tg"><span class="bdg n">분류 실패</span></div>`;
+        else tg = `<div class="tg"><span class="bdg ${t.tag.quality==="good"?"g":t.tag.quality==="bad"?"w":"n"}">${esc(tagLabel(t.tag))}</span><span class="bdg n">라포 ${fmtD(t.tag.delta)}</span>${t.tag.f&&t.tag.f.ethics!=="none"?`<span class="bdg w">학원 윤리 주의</span>`:""}${t.src!=="self"?`<span class="bdg n">${t.src==="card"?"카드 그대로":"카드 참고"}</span>`:""}</div><div class="why">${esc(t.tag.reason)}</div>`;
+      } else if(U.busy && i===turns.length-1) tg = `<div class="tg"><span class="bdg n">분석 중…</span></div>`;
+    }
+    return `<div class="bub m">${to}${nv}${esc(t.text||"")}${tg}</div>`;
+  }).join("");
+}
+function xpBox(c, stage){
+  const key = c.id+":"+stage, d = c.st[stage];
+  const x = U.xp[key];
+  const fresh = x && x.at===d.turns.length;
+  const open = x && x.open && fresh;
+  let body = "";
+  if(open){
+    if(x.loading) body = `<p class="small muted">전문가 응답을 만들고, 관계형성에 도움이 되는지 점검하는 중…</p>`;
+    else if(x.err) body = `<p class="err">${esc(x.err)}</p>`;
+    else if(!x.list.length) body = `<p class="small muted">점검을 통과한 문장을 만들지 못했어요. 상대의 마지막 말에서 마음이 담긴 단어를 하나 골라 그대로 되돌려 주는 것부터 해 보세요.</p>`;
+    else body = x.list.map((it,i)=>`<button class="xc" onclick="A.useCard(${i})"><span class="ap">${esc(it.approach)}${c.mode==="parent"?` · ${esc(TO_LABEL[it.to])}`:""}${it.delta!==undefined?` · 예상 라포 ${fmtD(it.delta)}`:""}</span><span class="tx">“${esc(it.text)}”</span><span class="wy">${esc(it.why)}</span><span class="wy">📚 ${esc(it.theory)}</span></button>`).join("") + `<p class="tiny muted" style="margin:6px 0 0">카드를 누르면 입력창에 들어가요. 내 말투로 고쳐서 보내 보세요.</p>`;
+  }
+  return `<div class="xp"><button class="tog" onclick="A.xp()" ${U.busy?"disabled":""}>${open?"▲ 전문가 카드 접기":"▼ 이 상황, 전문가라면?"}</button>${body}</div>`;
+}
+function vChat(stage){
+  const c = cur(); if(!c || !c.card) return vHome();
+  const d = c.st[stage], used = mine(d.turns).length, full = used>=MAX_T;
+  const live = stage!=="pre";
+  const intro = {
+    pre:"평소 하시던 대로 상담해 보세요. 점수와 기법 표시는 숨겨 두었다가 상담을 마치면 보여 드려요.",
+    practice:"연습 단계예요. 말할 때마다 기법과 관계형성 점수가 바로 보여요. 막히면 전문가 카드를 펼쳐 보세요.",
+    post:`${c.card.student.alias}${josa(c.card.student.alias,"이와","와")} 다시 만납니다. 연습한 것을 떠올리며 상담해 보세요. 사전 상담과 비교해 드려요.`
+  }[stage];
+  const idle = stage==="practice" && U.idleShown && !U.busy ? `<div class="note" style="margin:8px 0">잠시 막막하신가요? 상대의 마지막 말을 천천히 다시 읽고, 아래 ‘전문가라면?’ 카드를 펼쳐 보세요.</div>` : "";
+  return `${personaBox(c)}
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">${STAGE_NAME[stage]}</h3><span class="chip">${used} / ${MAX_T}회</span></div>
+    <p class="small muted">${intro}</p>
+    <div class="chatlog" id="chatlog">${bubbles(c, d.turns, live)}</div>
+    ${U.busy && !U.finishing ? `<p class="typing">${esc(c.card.student.alias)}${c.card.parent?"·"+esc(c.card.parent.role):""} 생각하는 중…</p>` : ""}
+    <div id="idle">${idle}</div>
+    <div class="dock">
+      ${live ? rapBar(d.turns) : ""}
+      ${xpBox(c, stage)}
+      <div class="chips"><span class="tiny muted">비언어</span>${NV.map((l,i)=>`<button type="button" class="tg-btn ${U.nv.includes(l)?"sel":""}" onclick="A.nv(this,${i})" ${U.busy?"disabled":""}>${l}</button>`).join("")}</div>
+      ${c.mode==="parent" ? `<div class="chips"><span class="tiny muted">누구에게</span>${["student","parent","both"].map(k=>`<button type="button" class="tg-btn ${U.to===k?"sel":""}" onclick="A.to('${k}')" ${U.busy?"disabled":""}>${TO_LABEL[k]}</button>`).join("")}</div>` : ""}
+      <div class="inrow">
+        <textarea id="msg" oninput="A.typed(this.value)" placeholder="${full?"대화 횟수를 모두 썼어요. 상담을 마쳐 주세요.":"상담자로서 건넬 말을 입력하세요"}" ${U.busy||full?"disabled":""}>${esc(d.draft||"")}</textarea>
+        <button class="pri" onclick="A.send()" ${U.busy||full?"disabled":""}>전송</button>
+      </div>
+    </div>
+    ${stage==="practice"
+      ? `<div class="row" style="margin-top:10px"><button style="flex:1" class="${used>=MIN_T?"pri":""}" onclick="A.endPractice()" ${U.busy||!used?"disabled":""}>연습 마치고 사후 상담으로</button><button class="ghost" onclick="A.resetPractice(this)" ${U.busy||!used?"disabled":""}>연습 새로 하기</button></div>`
+      : `<button style="width:100%;margin-top:10px" class="${used>=MIN_T?"pri":""}" onclick="A.finish()" ${U.busy||used<MIN_T?"disabled":""}>${U.finishing?"결과를 분석하는 중… (1분쯤 걸려요)":"상담 마치고 결과 보기"}</button>
+         ${used<MIN_T?`<p class="tiny muted">${MIN_T}번 이상 말하면 상담을 마칠 수 있어요. 마친 뒤에도 이어서 상담할 수 있어요.</p>`:""}`}
+    <p class="err">${esc(U.err)}</p>
+  </div>`;
+}
+
+/* ---------------- 결과 화면 ---------------- */
+function satirBars(r, prev){
+  return `<div>${Object.keys(SATIR).sort((a,b)=>r.satir_percent[b]-r.satir_percent[a]).map(k=>`<div class="sbar ${k===r.satir_type?"top":""}"><span class="se">${SATIR[k]}</span><span class="sn">${k}</span><div class="sb"><i style="width:${r.satir_percent[k]}%"></i></div><span class="sv">${r.satir_percent[k]}%</span>${prev?`<span class="sp">사전 ${prev.satir_percent[k]}%</span>`:""}</div>`).join("")}</div>`;
+}
+function chart(ser, prevSer){
+  const W=320,H=130,pl=26,pr=10,pt=8,pb=18;
+  const n = Math.max(ser.length, prevSer?prevSer.length:0, 1);
+  const x = i => pl + (i/n)*(W-pl-pr), y = v => pt + (1-v/100)*(H-pt-pb);
+  const line = a => [50].concat(a).map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const bands = [[70,100,"--r-high"],[40,70,"--r-mid"],[0,40,"--r-low"]].map(b=>`<rect x="${pl}" y="${y(b[1]).toFixed(1)}" width="${W-pl-pr}" height="${(y(b[0])-y(b[1])).toFixed(1)}" style="fill:var(${b[2]});opacity:.13"/>`).join("");
+  const ticks = [0,40,70,100].map(v=>`<text x="${pl-4}" y="${(y(v)+3).toFixed(1)}" text-anchor="end" font-size="8" style="fill:var(--muted)">${v}</text>`).join("");
+  const pv = prevSer && prevSer.length ? `<polyline points="${line(prevSer)}" fill="none" style="stroke:var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>` : "";
+  const dots = ser.map((v,i)=>`<circle cx="${x(i+1).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.2" style="fill:${bandColor(v)}"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="관계형성 점수 변화">${bands}${ticks}${pv}<polyline points="${line(ser)}" fill="none" style="stroke:var(--pri)" stroke-width="2"/>${dots}<text x="${pl}" y="${H-4}" font-size="8" style="fill:var(--muted)">시작</text><text x="${W-pr}" y="${H-4}" text-anchor="end" font-size="8" style="fill:var(--muted)">${n}번째 말</text></svg>`;
+}
+function tile(v, lb){ return `<div class="tile"><b>${v}</b><span>${esc(lb)}</span></div>`; }
+function dRow(lb, a, b, unit, good){
+  const d = b-a; const cls = good===undefined ? "" : dCls(good ? d : -d);
+  return `<tr><td>${esc(lb)}</td><td>${a}${unit}</td><td>${b}${unit}</td><td><span class="dl ${cls}">${fmtD(d)}${unit}</span></td></tr>`;
+}
+function vResult(stage){
+  const c = cur(); const r = c && c.st[stage] && c.st[stage].result;
+  if(!r) return `<div class="card">결과가 없어요. 상담을 먼저 진행해 주세요.</div>`;
+  const st = r.stats, prev = stage==="post" ? c.st.pre.result : null, p = c.card.parent;
+  const sc = r.scores;
+  const flow = st.rows.map(rw=>{
+    const pct = st.maxSec ? Math.max(4, Math.round(rw.sec/st.maxSec*100)) : 4;
+    return `<div class="flow"><div class="row" style="gap:6px"><span class="chip">#${rw.n}</span><span class="chip ${rw.quality==="good"?"good":rw.quality==="bad"?"acc":""}">${esc(rw.label)}</span><span class="dl ${dCls(rw.delta)}">라포 ${fmtD(rw.delta)}</span>${rw.f&&rw.f.ethics!=="none"?`<span class="chip acc">학원 윤리 주의</span>`:""}${rw.f&&rw.f.solution!=="none"?`<span class="chip pri">해결중심</span>`:""}${rw.src!=="self"?`<span class="chip">${rw.src==="card"?"카드 그대로":"카드 참고"}</span>`:""}<span class="tiny muted">${rw.sec}초${rw.long?" · 오래 고민":""}</span></div>
+      <div>“${esc(rw.text)}”</div>${rw.reason?`<div class="tiny muted">${esc(rw.reason)}</div>`:""}<div class="secbar"><i class="${rw.long?"long":""}" style="width:${pct}%"></i></div></div>`;
+  }).join("");
+  const h = r.hesitation || {patterns:[],advice:[]};
+  const longRows = st.rows.filter(x=>x.long).sort((a,b)=>b.sec-a.sec).slice(0,3);
+  const growth = prev ? `
+  <div class="card cap" data-title="사전사후_변화">
+    <h2>사전에서 사후로, 이렇게 달라지셨어요</h2>
+    <table class="dt"><tr><th></th><th>사전</th><th>사후</th><th>변화</th></tr>
+      ${dRow("관계형성 점수", prev.stats.final, st.final, "점", true)}
+      ${dRow("반영", prev.stats.cnt.E, st.cnt.E, "회")}
+      ${dRow("열린·기타 질문", prev.stats.cnt.Q, st.cnt.Q, "회")}
+      ${dRow("요약", prev.stats.cnt.S, st.cnt.S, "회")}
+      ${dRow("조언", prev.stats.cnt.A, st.cnt.A, "회")}
+      ${dRow("해결중심 질문", prev.stats.cnt.SF, st.cnt.SF, "회")}
+      ${dRow("학원 윤리 주의", prev.stats.cnt.ETH, st.cnt.ETH, "회", false)}
+      ${dRow("전문가 카드 참고", prev.stats.src.card+prev.stats.src.edit, st.src.card+st.src.edit, "회")}
+      ${dRow("발화 전 평균 고민", prev.stats.avg, st.avg, "초")}
+    </table>
+    <p class="tiny muted">기법 횟수와 고민 시간은 좋고 나쁨이 아니라 달라진 모습으로 보여 드려요.</p>
+    <div class="banner"><div class="animal">${SATIR[prev.satir_type]} → ${SATIR[r.satir_type]}</div><div><b>${prev.satir_type===r.satir_type?`사전·사후 모두 ${esc(r.satir_type)}`:`${esc(prev.satir_type)}에서 ${esc(r.satir_type)}${josa(r.satir_type,"으로","로")}`}</b>${prev.satir_type===r.satir_type && r.same_type_note?`<p class="small" style="margin:4px 0 0">${esc(r.same_type_note)}</p>`:""}</div></div>
+    ${(r.changes||[]).map(x=>`<div class="find"><b>${esc(x.title)}</b><br>${esc(x.detail)}</div>`).join("")}
+    ${r.growth_note?`<p class="small">${esc(r.growth_note)}</p>`:""}
+    ${(r.to_congruent||[]).length?`<b class="small">일치형에 가까워지려면</b>${r.to_congruent.map(x=>`<div class="find"><b>${esc(x.action||"")}</b><br><span class="muted">${esc(x.why||"")}</span></div>`).join("")}`:""}
+    <hr><p style="line-height:1.75">${esc(r.message||"")}</p>
+  </div>` : "";
+  return `
+  <div class="card cap" data-title="${stage==="pre"?"사전":"사후"}_상담결과">
+    <h2>${stage==="pre"?"사전":"사후"} 상담 결과</h2>
+    <div class="banner"><div class="animal">${SATIR[r.satir_type]}</div><div><b>오늘 나와 가장 가까운 대화 자세 — ${esc(r.satir_type)} (${r.satir_percent[r.satir_type]}%)</b><p class="small muted" style="margin:4px 0 0">${esc(SATIR_DESC[r.satir_type])}</p></div></div>
+    <p class="small">${esc(r.satir_reason||"")}</p>
+    ${satirBars(r, prev)}
+    <hr>
+    <div class="tiles">${tile(sc.empathy+"<small> /5</small>","공감받은 정도")}${tile(sc.explore+"<small> /5</small>","생각을 넓힌 정도")}${tile(sc.motivate+"<small> /5</small>","동기를 북돋운 정도")}${tile(sc.trust+"<small> /5</small>","신뢰 형성")}${p?tile(sc.balance+"<small> /5</small>","양쪽 균형"):""}</div>
+    <div class="row" style="justify-content:space-between"><b class="small">관계형성 점수 흐름</b><span class="rnum" style="color:${bandColor(st.final)}">${st.final}<span class="tiny muted"> /100 · ${bandLabel(st.final)}</span></span></div>
+    ${chart(st.series, prev?prev.stats.series:null)}
+    ${prev?`<p class="tiny muted">점선은 사전, 실선은 사후예요.</p>`:""}
+    <p class="small muted">${esc(r.rapport_note||"")}</p>
+    <div class="tiles">${tile(st.cnt.E,"반영")}${tile(st.cnt.Q,"질문")}${tile(st.cnt.S,"요약")}${tile(st.cnt.A,"조언")}${tile(st.cnt.I,"안내")}${tile(st.cnt.SF,"해결중심 질문")}</div>
+    ${st.cnt.ETH ? `<div class="warn"><b>학원 윤리 주의 ${st.cnt.ETH}회</b> · 합격·성적 장담, 불안 조장, 등록 권유로 들릴 수 있는 말이 있었어요. 아래 ‘내 말 하나하나 돌아보기’에서 표시를 확인해 보세요.</div>` : `<div class="okbox">학원 윤리 주의 표현 없이 상담했어요.</div>`}
+    ${st.cnt.INFO_BAD ? `<div class="warn" style="margin-top:8px"><b>연수 자료와 다른 입시 정보 ${st.cnt.INFO_BAD}회</b> · 확실하지 않은 정보는 “확인해서 다시 안내드릴게요”라고 말해도 괜찮아요.</div>` : ""}
+    ${st.bal ? `<div class="find" style="margin-top:8px"><b>양쪽 균형</b><br>학생에게 ${st.bal.to.student}회 · 학부모에게 ${st.bal.to.parent}회 · 두 분께 ${st.bal.to.both}회. 상대 발언 중 학생 몫은 ${st.bal.studentShare}%예요.</div>` : ""}
+    <p class="small" style="margin-top:8px">전문가 카드 — 그대로 ${st.src.card}회 · 고쳐서 ${st.src.edit}회 · 직접 작성 ${st.src.self}회</p>
+    <hr>
+    <b>잘한 말</b>
+    ${(r.good||[]).map(u=>`<div class="utt g">“${esc(u.quote)}”<br><span class="small muted">${esc(u.reason)}</span>${u.theory?`<br><span class="chip pri">📚 ${esc(u.theory)}</span>`:""}</div>`).join("") || `<p class="small muted">—</p>`}
+    <b>다시 말해 본다면</b>
+    ${(r.improve||[]).map(u=>`<div class="utt w">“${esc(u.quote)}”<br>${u.suggestion?`<span class="small">→ ${esc(u.suggestion)}</span>`:`<span class="small muted">${esc(u.reason||"상대의 마음을 먼저 짚어 준 뒤 열린 질문으로 이어가 볼 수 있어요.")}</span>`}${u.theory?`<br><span class="chip pri">📚 ${esc(u.theory)}</span>`:""}</div>`).join("") || `<p class="small muted">—</p>`}
+    <hr>
+    <b>${esc(c.card.student.alias)}의 속마음</b><p class="small" style="font-style:italic">${esc(r.student_voice||"")}</p>
+    ${p && r.parent_voice ? `<b>${esc(p.role)}의 속마음</b><p class="small" style="font-style:italic">${esc(r.parent_voice)}</p>` : ""}
+    <details><summary>📚 이론 근거 펼치기</summary>${(r.theory_notes||[]).map(x=>`<div class="theory"><b>${esc(x.theory)}</b><br>${esc(x.note)}</div>`).join("") || `<p class="small muted">이번에는 이론 해석을 불러오지 못했어요.</p>`}<p class="tiny muted"><button class="link" onclick="A.go('theory')">미니 이론 카드 보기</button></p></details>
+  </div>
+  ${growth}
+  <div class="card cap" data-title="망설임_분석">
+    <h2>망설임 분석</h2>
+    <p class="small muted">말을 보내기까지 걸린 시간이에요. 오래 고민한 곳은 잘못이 아니라 마음이 쓰였던 곳일 수 있어요.</p>
+    <div class="tiles">${tile(st.avg+"초","평균 고민")}${tile(st.maxSec+"초","가장 긴 고민")}${tile(st.avgFirst+"초","첫 글자까지 평균")}</div>
+    ${longRows.length ? longRows.map(x=>`<div class="utt w"><b>#${x.n} · ${x.sec}초</b> — “${esc(trunc(x.text,50))}”<br><span class="tiny muted">${x.prev?`직전 ${esc(trunc(x.prev,60))}`:"대화를 여는 첫 말"}</span></div>`).join("") : `<p class="small muted">유난히 오래 고민한 지점은 없었어요.</p>`}
+    ${h.headline?`<p class="small"><b>${esc(h.headline)}</b></p>`:""}
+    ${h.patterns.map(x=>`<div class="find">${x.turns.length?`<span class="chip">${x.turns.map(n=>"#"+n).join(" ")}</span> `:""}${esc(x.finding)}</div>`).join("")}
+    ${h.advice.map(a=>`<div class="okbox" style="margin-bottom:6px">${esc(a)}</div>`).join("")}
+  </div>
+  <div class="card">
+    <b>내 말 하나하나 돌아보기</b>
+    <p class="tiny muted">${stage==="pre"?"상담 중에 숨겨 두었던 기법과 라포 변화를 처음 공개해요. ":""}막대는 그 말을 하기까지 걸린 시간이에요.</p>
+    ${flow}
+  </div>
+  <div class="card row">
+    <button class="ghost" onclick="A.resume('${stage}')">이어서 상담하기</button>
+    ${stage==="pre" ? `<button class="pri" onclick="A.goStage('practice')">다음: 연습하기</button><button onclick="A.goStage('post')">연습 건너뛰고 사후 상담</button>` : `<button class="pri" onclick="A.goOut('report')">다음: 결과물 만들기</button>`}
+  </div>
+  <p class="tiny muted">점선 카드 아래 ‘이미지로 저장’으로 결과를 사진으로 남길 수 있어요.</p>`;
+}
+
+/* ---------------- 결과물 ---------------- */
+function vOut(){
+  const c = cur(); if(!c) return vHome();
+  const tab = S.outTab || "report";
+  const tabs = [["report","성찰 리포트"],["log","익명 상담 일지"],["road","진로 로드맵"]];
+  let body = tab==="log" ? outLog(c) : tab==="road" ? outRoad(c) : outReport(c);
+  return `<div class="card"><h2>결과물</h2><div class="tabs">${tabs.map(([k,l])=>`<button class="sm ${tab===k?"sel":""}" onclick="A.goOut('${k}')">${l}</button>`).join("")}</div><p class="err">${esc(U.err)}</p></div>${body}`;
+}
+function reflArea(k, lb, ph){
+  const v = c0().out.reflect[k]||"";
+  return `<div class="field"><label for="rf-${k}">${lb}</label><textarea id="rf-${k}" data-refl="${k}" style="min-height:60px" placeholder="${esc(ph)}" oninput="A.refl('${k}',this.value)">${esc(v)}</textarea></div>`;
+}
+const c0 = () => cur();
+function outReport(c){
+  const r1 = c.st.pre.result, r3 = c.st.post.result;
+  if(!r1 || !r3) return `<div class="card"><p>성찰 리포트는 사전 상담과 사후 상담을 모두 마치면 만들어져요.</p><div class="row">${!r3?`<button class="pri" onclick="A.goStage('post')">사후 상담 하러 가기</button>`:""}</div></div>`;
+  if(!c.out.cheer && U.outBusy!=="cheer") setTimeout(()=>A.cheer(false),0);
+  const a = r1.stats, b = r3.stats;
+  return `<div class="card cap" data-title="성찰리포트">
+    <h2>나의 상담 성찰 리포트</h2>
+    <p class="small muted">${esc(c.title)} · 학생 ${esc(c.card.student.alias)}(${esc(c.card.student.grade)})${c.card.parent?" · 학부모 동석":""}</p>
+    <div class="grid2">
+      <div class="tile" style="text-align:center"><span>사전</span><div style="font-size:34px">${SATIR[r1.satir_type]}</div><b style="font-size:16px">${esc(r1.satir_type)}</b><span>라포 ${a.final}점</span></div>
+      <div class="tile" style="text-align:center"><span>사후</span><div style="font-size:34px">${SATIR[r3.satir_type]}</div><b style="font-size:16px">${esc(r3.satir_type)}</b><span>라포 ${b.final}점</span></div>
+    </div>
+    <table class="dt"><tr><th></th><th>사전</th><th>사후</th><th>변화</th></tr>
+      ${dRow("관계형성 점수", a.final, b.final, "점", true)}${dRow("반영", a.cnt.E, b.cnt.E, "회")}${dRow("조언", a.cnt.A, b.cnt.A, "회")}${dRow("해결중심 질문", a.cnt.SF, b.cnt.SF, "회")}${dRow("학원 윤리 주의", a.cnt.ETH, b.cnt.ETH, "회", false)}${dRow("전문가 카드 참고", a.src.card+a.src.edit, b.src.card+b.src.edit, "회")}${dRow("평균 고민", a.avg, b.avg, "초")}
+    </table>
+    <b class="small">다섯 가지 대화 자세의 변화</b>${satirBars(r3, r1)}
+    ${r3.growth_note?`<p class="small">${esc(r3.growth_note)}</p>`:""}
+    <hr>
+    <b>원장님께 드리는 응원</b>
+    <p id="cheer" style="line-height:1.8;white-space:pre-wrap">${esc(c.out.cheer || "상담 연습을 다시 떠올리며 메시지를 쓰고 있어요…")}</p>
+    <button class="ghost sm" data-html2canvas-ignore="true" onclick="A.cheer(true)" ${U.outBusy==="cheer"?"disabled":""}>다른 표현으로 다시 받기</button>
+    <hr>
+    <b>나의 성찰</b>
+    <p class="tiny muted" data-html2canvas-ignore="true">떠오르는 대로 한 줄씩 적어 보세요. 정답은 없어요.</p>
+    ${reflArea("change","① 사전과 사후를 비교해 보니 달라진 점은 무엇인가요?","예: 사전에는 성적 이야기부터 했는데, 사후에는 학생 마음을 먼저 물었다")}
+    ${reflArea("quote","② 그 변화를 만든 나의 말 한 마디는?","예: “반이 바뀌고 많이 낯설었겠다”라고 먼저 말한 것")}
+    ${reflArea("act","③ 우리 학원에서 내일 해 볼 한 가지는?","예: 학부모 전화 상담에서 해명보다 “걱정 많으셨죠”를 먼저 말해 본다")}
+  </div>
+  <div class="row"><button onclick="A.copyReport(this)">리포트 텍스트 복사</button></div>`;
+}
+function outLog(c){
+  const o = c.out;
+  const ids = findIds(o.log, [c.card.student.alias]);
+  const checked = o.logOk && o.logOk===o.log.trim();
+  return `<div class="card cap" data-title="익명상담일지">
+    <h2>익명 상담 일지</h2>
+    <p class="small muted">${c.st.post.turns.length?"사후":"사전"} 상담 대화로 일지 초안을 만들어요. 개인정보 점검을 통과해야 복사할 수 있어요.</p>
+    <div class="row" data-html2canvas-ignore="true"><button class="pri" onclick="A.makeLog()" ${U.outBusy==="log"?"disabled":""}>${U.outBusy==="log"?"일지 초안을 만드는 중…":(o.log?"초안 다시 만들기":"AI로 일지 초안 만들기")}</button></div>
+    <div class="field" style="margin-top:12px"><label for="lg">상담 일지 (고쳐 쓸 수 있어요)</label><textarea id="lg" data-plain="1" style="min-height:140px" oninput="A.setLog(this.value)">${esc(o.log)}</textarea></div>
+    <div class="row" data-html2canvas-ignore="true"><button onclick="A.checkLog()">개인정보 점검하기</button>${checked?`<button class="pri" onclick="A.copyLog(this)">일지 복사</button>`:""}</div>
+    <div id="logmsg" style="margin-top:8px">${o.log ? (checked ? `<div class="okbox">개인을 알아볼 수 있는 표현이 없어요. 실제 상담에서도 AI에는 이름·학교·연락처를 넣지 않는 게 안전해요.</div>` : (ids.length ? `<div class="warn"><b>점검 필요</b> · ${ids.map(x=>"‘"+esc(x)+"’").join(", ")} — ‘학생 A’처럼 바꾼 뒤 다시 점검해 주세요.</div>` : `<p class="tiny muted">‘개인정보 점검하기’를 눌러 주세요.</p>`)) : ""}</div>
+    ${o.checks && o.checks.length ? `<hr><b>다음 상담에서 확인할 점</b><ul class="small">${o.checks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+  </div>`;
+}
+function outRoad(c){
+  const r = c.out.roadmap;
+  const box = (k, t, d) => `<div class="q"><b>${t}</b><span class="tiny muted">${d}</span><ul>${((r&&r.adapt[k])||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  return `<div class="card cap" data-title="진로로드맵">
+    <h2>학생 진로 로드맵 초안</h2>
+    <p class="small muted">상담에서 나온 이야기와 연수 자료로 만든 초안이에요. 학생과 함께 고쳐 가는 출발점으로 써 주세요.</p>
+    <div class="row" data-html2canvas-ignore="true"><button class="pri" onclick="A.makeRoad()" ${U.outBusy==="road"?"disabled":""}>${U.outBusy==="road"?"로드맵을 만드는 중…":(r?"다시 만들기":"AI로 로드맵 만들기")}</button></div>
+    ${r ? `
+    <div class="grid2" style="margin-top:12px">
+      <div class="tile"><span>흥미 유형 (홀랜드)</span><b>${esc(r.riasec.code||"—")}</b><span>${esc(r.riasec.basis)}</span></div>
+      <div class="tile"><span>진로 정체성 (마샤)</span><b>${esc(r.identity.status)}</b><span>${esc(r.identity.basis)}</span></div>
+    </div>
+    <h3 style="margin-top:14px">진로적응성 4칸 <span class="tiny muted">사비카스</span></h3>
+    <div class="road">${box("concern","관심","미래를 생각하기")}${box("control","통제","스스로 결정하기")}${box("curiosity","호기심","넓게 탐색하기")}${box("confidence","자신감","해낼 수 있다는 믿음")}</div>
+    ${r.terms.length ? `<h3>시기별 계획</h3>${r.terms.map(t=>`<div class="find"><b>${esc(t.when)}</b><ul style="margin:4px 0 0;padding-left:18px">${t.actions.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></div>`).join("")}` : ""}
+    ${r.admission.length ? `<h3>진학 준비 포인트</h3>${r.admission.map(a=>`<div class="find">${esc(a.point)} <span class="chip ${a.source==="연수 자료"?"good":"acc"}">${esc(a.source)}</span></div>`).join("")}` : ""}
+    ${r.next_topics.length ? `<h3>다음 상담 주제</h3><ul class="small">${r.next_topics.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${r.chance ? `<div class="note"><b>계획된 우연</b> <span class="tiny muted">크롬볼츠</span><br>${esc(r.chance)}</div>` : ""}
+    ` : `<p class="small muted" style="margin-top:10px">아직 로드맵이 없어요.</p>`}
+  </div>
+  ${r ? `<div class="row"><button onclick="A.copyRoad(this)">로드맵 텍스트 복사</button></div>` : ""}`;
+}
+
+/* ---------------- 이미지 저장 ---------------- */
+function addSaveButtons(){
+  document.querySelectorAll("#app .cap").forEach(el=>{
+    if(el.querySelector(".save-img")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ghost sm save-img"; b.textContent = "이 카드를 이미지로 저장";
+    b.setAttribute("data-html2canvas-ignore","true"); b.style.marginTop = "12px";
+    b.onclick = ()=>saveImg(b, el);
+    el.appendChild(b);
+  });
+}
+let h2cP = null;
+function loadH2C(){
+  if(window.html2canvas) return Promise.resolve(window.html2canvas);
+  if(!h2cP) h2cP = new Promise((res,rej)=>{ const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ()=>res(window.html2canvas); s.onerror = ()=>{ h2cP = null; rej(new Error("load")); }; document.head.appendChild(s); });
+  return h2cP;
+}
+async function saveImg(btn, el){
+  if(btn.disabled) return;
+  const old = btn.textContent, say = t=>{ btn.textContent = t; };
+  btn.disabled = true; say("이미지 만드는 중…");
+  try{
+    const dl = (window.claude && window.claude.use) ? await window.claude.use("downloads") : null;
+    if(!dl){ say("이 화면에서는 저장을 지원하지 않아요. 화면 캡처를 이용해 주세요"); setTimeout(()=>{btn.disabled=false; say(old);},3500); return; }
+    const h2c = await loadH2C();
+    const bg = getComputedStyle(document.body).backgroundColor || "#fff";
+    const rect = el.getBoundingClientRect();
+    const fit = Math.min(2, Math.sqrt(3500000/Math.max(1,rect.width*rect.height)), 5000/Math.max(1,rect.height));
+    const name = (el.getAttribute("data-title")||"결과").replace(/[^0-9A-Za-z가-힣_]+/g,"_").slice(0,30);
+    let done = false, lastErr = null;
+    for(const sc of [fit, fit*0.6, fit*0.4]){
+      let blob = null;
+      try{
+        const cv = await h2c(el, {backgroundColor:bg, scale:Math.max(0.4, Math.round(sc*100)/100), useCORS:true, logging:false,
+          onclone:(doc)=>{ doc.querySelectorAll("textarea").forEach(t=>{ const d = doc.createElement("div"); d.textContent = t.value.trim() ? t.value : "(작성하지 않았어요)"; d.style.cssText = "white-space:pre-wrap;padding:8px 10px;border:1px solid rgba(128,128,128,.45);border-radius:8px;font-size:14px;line-height:1.6"; t.parentNode.replaceChild(d,t); }); }});
+        blob = await new Promise(r=>cv.toBlob(r,"image/png"));
+      }catch(e){ lastErr = e; }
+      if(!blob || !blob.size) continue;
+      try{ await dl.save({filename:"진로한걸음_"+name+".png", data:blob}); done = true; break; }
+      catch(e){ lastErr = e; if(e && (e.code==="declined"||e.code==="rate_limited")) throw e; }
+    }
+    if(!done) throw lastErr || new Error("render");
+    say("저장했어요"); setTimeout(()=>{btn.disabled=false; say(old);},2500);
+  }catch(e){
+    const code = e && e.code;
+    say(code==="declined" ? "저장을 취소했어요" : code==="rate_limited" ? "잠시 뒤 다시 눌러 주세요" : "저장하지 못했어요. 화면 캡처를 이용해 주세요");
+    setTimeout(()=>{btn.disabled=false; say(old);},3000);
+  }
+}
+
+/* ---------------- actions ---------------- */
+const A = window.A = {};
+A.go = v => { U.prevView = S.view; S.view = v; save(); draw(); };
+A.home = () => { S.view = "home"; save(); draw(); };
+A.back = () => { S.view = (U.prevView && U.prevView!==S.view) ? U.prevView : "home"; save(); draw(); };
+A.setAc = (k,v) => { S.academy[k] = v; save(); };
+A.setMat = v => { S.material = v; save(); };
+A.resetMat = btn => { if(btn.dataset.arm!=="1"){ btn.dataset.arm="1"; btn.textContent="한 번 더 누르면 되돌려요"; return; } S.material = null; save(); draw(); };
+A.code = withCases => exportCode(withCases);
+A.copyEl = (id, btn) => copyText(document.getElementById(id).value, btn);
+A.importCode = () => {
+  const out = document.getElementById("imp-out");
+  const raw = (document.getElementById("imp").value||"").trim();
+  try{
+    if(!raw.startsWith("JH1:")) throw 0;
+    const data = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
+    if(data.academy) S.academy = Object.assign(S.academy, data.academy);
+    if(data.material!==undefined) S.material = data.material;
+    let n = 0;
+    (data.cases||[]).forEach(x=>{ if(!x || !x.card || !x.card.student) return; S.cases.push({id:uid(), title:String(x.title||"가져온 사례"), scen:x.scen||"custom", mode:x.mode==="parent"?"parent":"solo", level:LV[x.level]?x.level:"중", raw:String(x.raw||""), masked:[], card:x.card, created:Date.now(), st:freshCase(), out:{log:"",checks:[],logOk:"",roadmap:null,reflect:{change:"",quote:"",act:""},cheer:null}}); n++; });
+    save();
+    out.innerHTML = `<span style="color:var(--good)">가져왔어요. 학원 설정·연수 자료${n?`·사례 ${n}개`:""}가 반영됐어요.</span>`;
+  }catch(e){ out.innerHTML = `<span class="err">코드를 읽지 못했어요. JH1: 로 시작하는 코드 전체를 붙여 넣었는지 확인해 주세요.</span>`; }
+};
+A.testAI = async () => {
+  const out = document.getElementById("diag-out");
+  out.innerHTML = `<div class="note">확인 중… 사용 동의 창이 뜨면 허용해 주세요.</div>`;
+  try{
+    const s = await getSample();
+    if(!s){ out.innerHTML = `<div class="warn"><b>AI 연결 안 됨</b> · 원본 링크로 보고 있거나 사본에서 AI가 허용되지 않았어요. 위 3번(복제)을 먼저 해 주세요.</div>`; return; }
+    await s("‘연결됨’이라고만 답하세요.", {modelTier:"quick"});
+    out.innerHTML = `<div class="okbox">AI가 정상적으로 연결됐어요. 상담을 시작하셔도 됩니다.</div>`;
+  }catch(e){ out.innerHTML = `<div class="warn"><b>연결 실패</b> · ${esc(errMsg(e))}</div>`; }
+};
+A.newCase = () => { NEW = {scen:"grade", level:"중", mode:"parent", raw:SCEN[0].sample}; U.err = ""; A.go("new"); };
+A.pickScen = k => { const sc = SCEN.find(x=>x.key===k); const wasSample = SCEN.some(x=>x.sample===NEW.raw) || !NEW.raw.trim(); NEW.scen = k; NEW.mode = sc.mode; NEW.level = sc.level; if(wasSample) NEW.raw = sc.sample; draw(); };
+A.setNew = (k,v) => { NEW[k] = v; if(k==="mode") draw(); };
+A.makeCard = async () => {
+  if(U.making) return;
+  const raw = (NEW.raw||"").trim();
+  if(raw.length<15){ U.err = "학생에 대해 조금 더 적어 주세요(15자 이상)."; draw(); return; }
+  const m = maskText(raw);
+  U.making = true; U.err = ""; draw();
+  try{
+    const card = await makeCard(m.text, NEW.scen, NEW.level, NEW.mode);
+    const sc = SCEN.find(x=>x.key===NEW.scen);
+    const c = {id:uid(), title: NEW.scen==="custom" ? `직접 만든 사례 · ${card.student.alias}` : `${sc.title} · ${card.student.alias}`, scen:NEW.scen, mode:NEW.mode, level:NEW.level, raw:m.text, masked:m.found, card, created:Date.now(), st:freshCase(), out:{log:"",checks:[],logOk:"",roadmap:null,reflect:{change:"",quote:"",act:""},cheer:null}};
+    S.cases.push(c); S.cur = c.id; U.making = false; S.view = "card"; save(); draw();
+  }catch(e){ U.making = false; U.err = "학생 카드를 만들지 못했어요. " + errMsg(e); draw(); }
+};
+A.remake = async btn => {
+  const c = cur(); if(!c || U.making) return;
+  if(btn.dataset.arm!=="1"){ btn.dataset.arm="1"; btn.textContent = "한 번 더 누르면 고친 내용이 사라져요"; return; }
+  U.making = true; btn.disabled = true; btn.textContent = "다시 만드는 중…";
+  try{ c.card = await makeCard(c.raw, c.scen, c.level, c.mode); save(); }catch(e){ U.err = errMsg(e); }
+  U.making = false; draw();
+};
+function setPath(obj, path, val){ const ks = path.split("."); let o = obj; ks.slice(0,-1).forEach(k=>{ o = o[k]; }); o[ks[ks.length-1]] = val; }
+A.setCard = (path, v) => { const c = cur(); if(!c) return; setPath(c.card, path, v); save(); if(/identity|style|role|gender/.test(path)) draw(); };
+A.setCardList = (path, v, sep) => { const c = cur(); if(!c) return; setPath(c.card, path, v.split(sep===","?",":"\n").map(x=>x.trim()).filter(Boolean)); save(); };
+A.open = id => { S.cur = id; const c = cur(); if(!c) return; const p = prog(c); S.view = p.post ? "out" : p.pre ? "res-pre" : (c.st.pre.turns.length ? "chat-pre" : "card"); save(); draw(); };
+A.delCase = (id, btn) => { if(U.delArm!==id){ U.delArm = id; btn.textContent = "한 번 더 누르면 삭제"; setTimeout(()=>{ if(U.delArm===id){ U.delArm=""; if(S.view==="home") draw(); } },4000); return; } U.delArm = ""; S.cases = S.cases.filter(c=>c.id!==id); if(S.cur===id) S.cur = null; save(); draw(); };
+A.step = i => {
+  const c = cur(); if(!c) return;
+  const v = ["card", c.st.pre.result?"res-pre":"chat-pre", "chat-practice", c.st.post.result?"res-post":"chat-post", "out"][i];
+  S.view = v; save(); draw();
+};
+A.goStage = st => { S.view = "chat-"+st; U.err = ""; save(); draw(); };
+A.goOut = t => { S.outTab = t; S.view = "out"; U.err = ""; save(); draw(); };
+A.resume = st => { S.view = "chat-"+st; save(); draw(); };
+A.typed = v => { const c = cur(); if(!c) return; c.st[S.view.slice(5)].draft = v; if(U.turnStart!==null && U.firstKey===null && v) U.firstKey = Date.now(); save(); };
+A.nv = (btn, i) => { const l = NV[i], k = U.nv.indexOf(l); if(k>=0) U.nv.splice(k,1); else U.nv.push(l); btn.classList.toggle("sel", k<0); };
+A.to = k => { U.to = k; draw(); };
+A.xp = async () => {
+  const c = cur(), stage = S.view.slice(5), d = c.st[stage], key = c.id+":"+stage;
+  let x = U.xp[key];
+  if(x && x.at===d.turns.length){ x.open = !x.open; draw(); return; }
+  x = U.xp[key] = {at:d.turns.length, open:true, loading:true, list:[], err:""};
+  draw();
+  try{ x.list = await expertCards(c, d.turns); }catch(e){ x.err = errMsg(e); }
+  x.loading = false;
+  if(S.view==="chat-"+stage) draw();
+};
+A.useCard = i => {
+  const c = cur(), stage = S.view.slice(5), x = U.xp[c.id+":"+stage]; if(!x || !x.list[i]) return;
+  const it = x.list[i];
+  c.st[stage].draft = it.text; U.cardText = it.text;
+  if(c.mode==="parent") U.to = it.to;
+  if(U.turnStart!==null && U.firstKey===null) U.firstKey = Date.now();
+  save(); draw();
+  const ta = document.getElementById("msg"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+};
+A.send = async () => {
+  const c = cur(), stage = S.view.slice(5), d = c.st[stage];
+  const ta = document.getElementById("msg");
+  const text = ((ta&&ta.value)||"").trim();
+  if((!text && !U.nv.length) || U.busy || mine(d.turns).length>=MAX_T) return;
+  const now = Date.now();
+  const sec = U.turnStart!==null ? Math.round((now-U.turnStart)/1000) : 0;
+  const fk = (U.firstKey!==null && U.turnStart!==null) ? Math.round((U.firstKey-U.turnStart)/1000) : sec;
+  const src = U.cardText ? (text===U.cardText ? "card" : "card-edit") : "self";
+  const history = d.turns.slice();
+  const me = {who:"me", text, nv:U.nv.slice(), to:c.mode==="parent"?U.to:"student", sec, firstKey:fk, src, tag:null};
+  d.turns.push(me); d.draft = ""; U.busy = true; U.err = ""; U.nv = []; U.cardText = ""; U.turnStart = null; U.firstKey = null; U.idleShown = false;
+  draw();
+  try{
+    const r = await roleReply(c, d.turns);
+    const replyText = r.replies.map(x=>`${speakerName(c,x.who)}: ${x.text}`).join(" / ");
+    me.tag = await tagUtt(c, history, me, replyText);
+    r.replies.forEach(x=>d.turns.push(x));
+    if(r.end && stage!=="practice") setTimeout(()=>{ if(S.view==="chat-"+stage && !U.busy) A.finish(); }, 1800);
+  }catch(e){
+    const i = d.turns.indexOf(me); if(i>=0) d.turns.splice(i,1);
+    d.draft = text; U.err = errMsg(e);
+  }
+  U.busy = false; save(); draw();
+};
+A.finish = async () => {
+  const c = cur(), stage = S.view.slice(5), d = c.st[stage];
+  if(U.busy || mine(d.turns).length<MIN_T) return;
+  U.busy = true; U.finishing = true; U.err = ""; draw();
+  try{
+    d.result = await analyze(c, stage);
+    if(stage==="post") c.out.cheer = null;
+    S.view = "res-"+stage;
+  }catch(e){ U.err = "결과 분석 중 문제가 생겼어요. " + errMsg(e); }
+  U.busy = false; U.finishing = false; save(); draw();
+};
+A.endPractice = () => { S.view = "chat-post"; save(); draw(); };
+A.resetPractice = btn => { if(btn.dataset.arm!=="1"){ btn.dataset.arm="1"; btn.textContent="한 번 더 누르면 연습 대화를 지워요"; return; } const c = cur(); c.st.practice = {turns:[], draft:""}; save(); draw(); };
+A.refl = (k,v) => { cur().out.reflect[k] = v; save(); };
+A.cheer = async force => {
+  const c = cur(); if(!c || !c.st.post.result || U.outBusy==="cheer") return;
+  if(!force && c.out.cheer) return;
+  U.outBusy = "cheer";
+  const el = document.getElementById("cheer"); if(el) el.textContent = "상담 연습을 다시 떠올리며 메시지를 쓰고 있어요…";
+  let t = "";
+  try{ t = await makeCheer(c); }catch(e){}
+  c.out.cheer = (t && t.length>=20) ? t : cheerFallback(c);
+  U.outBusy = ""; save();
+  if(S.view==="out" && S.outTab==="report") draw();
+};
+A.makeLog = async () => {
+  const c = cur(); if(U.outBusy) return;
+  U.outBusy = "log"; U.err = ""; draw();
+  try{ const r = await makeLog(c); c.out.log = r.log; c.out.checks = r.checks; c.out.logOk = ""; }catch(e){ U.err = errMsg(e); }
+  U.outBusy = ""; save(); draw();
+};
+A.setLog = v => { const c = cur(); c.out.log = v; save(); };
+A.checkLog = () => { const c = cur(); const ids = findIds(c.out.log, [c.card.student.alias]); c.out.logOk = (!ids.length && c.out.log.trim()) ? c.out.log.trim() : ""; save(); draw(); };
+A.copyLog = btn => { const c = cur(); copyText(`[상담 일지]\n${c.out.log}\n\n[다음 상담에서 확인할 점]\n${(c.out.checks||[]).map(x=>"- "+x).join("\n")}`, btn); };
+A.makeRoad = async () => {
+  const c = cur(); if(U.outBusy) return;
+  U.outBusy = "road"; U.err = ""; draw();
+  try{ c.out.roadmap = await makeRoadmap(c); }catch(e){ U.err = errMsg(e); }
+  U.outBusy = ""; save(); draw();
+};
+A.copyRoad = btn => {
+  const r = cur().out.roadmap; if(!r) return;
+  const L = a => a.map(x=>"  - "+x).join("\n");
+  copyText(`[진로 로드맵 초안]\n흥미 유형: ${r.riasec.code} (${r.riasec.basis})\n진로 정체성: ${r.identity.status} (${r.identity.basis})\n\n[진로적응성]\n관심\n${L(r.adapt.concern)}\n통제\n${L(r.adapt.control)}\n호기심\n${L(r.adapt.curiosity)}\n자신감\n${L(r.adapt.confidence)}\n\n[시기별 계획]\n${r.terms.map(t=>t.when+"\n"+L(t.actions)).join("\n")}\n\n[진학 준비 포인트]\n${r.admission.map(a=>`- ${a.point} (${a.source})`).join("\n")}\n\n[다음 상담 주제]\n${r.next_topics.map(x=>"- "+x).join("\n")}`, btn);
+};
+A.copyReport = btn => {
+  const c = cur(), r1 = c.st.pre.result, r3 = c.st.post.result, rf = c.out.reflect;
+  copyText(`[나의 상담 성찰 리포트] ${c.title}\n사전: ${r1.satir_type}, 라포 ${r1.stats.final}점 / 사후: ${r3.satir_type}, 라포 ${r3.stats.final}점\n반영 ${r1.stats.cnt.E}→${r3.stats.cnt.E}회, 조언 ${r1.stats.cnt.A}→${r3.stats.cnt.A}회, 학원 윤리 주의 ${r1.stats.cnt.ETH}→${r3.stats.cnt.ETH}회, 평균 고민 ${r1.stats.avg}→${r3.stats.avg}초\n\n${r3.growth_note||""}\n\n① 달라진 점: ${rf.change||""}\n② 변화를 만든 말: ${rf.quote||""}\n③ 내일 해 볼 한 가지: ${rf.act||""}`, btn);
+};
+
+/* 연습 단계: 입력 없이 오래 머물면 부드러운 안내(AI 호출 없음) */
+setInterval(()=>{
+  if(S.view!=="chat-practice" || U.busy || U.idleShown || U.turnStart===null) return;
+  const ta = document.getElementById("msg"); if(!ta || ta.value.trim()) return;
+  if(Date.now()-U.turnStart >= IDLE_MS){ U.idleShown = true; const el = document.getElementById("idle"); if(el) el.innerHTML = `<div class="note" style="margin:8px 0">잠시 막막하신가요? 상대의 마지막 말을 천천히 다시 읽고, 아래 ‘전문가라면?’ 카드를 펼쳐 보세요.</div>`; }
+}, 1000);
+
+draw();
+}
+</script>
+</body>
+</html>
